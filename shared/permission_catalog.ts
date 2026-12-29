@@ -1,0 +1,33 @@
+/** Every permission a role can have, grouped as an owner thinks of them. */
+const PERMISSION_CATALOG = [
+  { permission: 'orders:view', label: 'See bills', group: 'Bills' },
+  { permission: 'orders:create', label: 'Make bills and take payments', group: 'Bills' },
+  { permission: 'orders:discount', label: 'Give discounts and change prices', group: 'Bills' },
+  { permission: 'orders:return', label: 'Take back returned goods', group: 'Bills' },
+  { permission: 'orders:cancel', label: "Cancel today's bills", group: 'Bills' },
+  { permission: 'menu:view', label: 'See products', group: 'Products and stock' },
+  { permission: 'menu:quick_add', label: 'Quick add a product while billing', group: 'Products and stock' },
+  { permission: 'menu:update', label: 'Add and edit products', group: 'Products and stock' },
+  { permission: 'menu:stock', label: 'Count and correct stock', group: 'Products and stock' },
+  { permission: 'menu:cost', label: 'See cost prices and profit', group: 'Products and stock' },
+  { permission: 'purchases:view', label: 'See purchases and suppliers', group: 'Purchases' },
+  { permission: 'purchases:manage', label: 'Enter purchases and suppliers', group: 'Purchases' },
+  { permission: 'purchases:pay', label: 'Pay suppliers', group: 'Purchases' },
+  { permission: 'customers:view', label: 'See customers', group: 'Customers' },
+  { permission: 'customers:manage', label: 'Add and edit customers', group: 'Customers' },
+  { permission: 'customers:khata', label: 'Take khata payments', group: 'Customers' },
+  { permission: 'customers:import', label: 'Import customer lists', group: 'Customers' },
+  { permission: 'customers:delete', label: 'Merge and delete customers', group: 'Customers' },
+  { permission: 'cash:view', label: 'See the cash book', group: 'Money' },
+  { permission: 'cash:manage', label: 'Enter expenses and cash', group: 'Money' },
+  { permission: 'reports:view', label: 'See sales numbers', group: 'Money' },
+  { permission: 'staff:view', label: 'See the team', group: 'Team' },
+  { permission: 'staff:invite', label: 'Invite people', group: 'Team' },
+  { permission: 'staff:manage', label: "Change people's access", group: 'Team' },
+  { permission: 'roles:manage', label: 'Edit roles', group: 'Team' },
+  { permission: 'settings:manage', label: 'Edit store settings and tax', group: 'Store' },
+  { permission: 'devices:manage', label: 'Set up counters, printers and WhatsApp', group: 'Store' },
+  { permission: 'audit:view', label: 'See the activity log', group: 'Store' },
+] as const;
+
+export default PERMISSION_CATALOG;

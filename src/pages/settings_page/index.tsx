@@ -1,0 +1,41 @@
+import can from '@shared/can';
+import { Navigate } from 'react-router';
+import PageHeader from '../../components/page_header';
+import useBreakpoint from '../../hooks/useBreakpoint';
+import useWorkplace from '../../hooks/useWorkplace';
+import SettingsNav from './settings_nav';
+import SETTINGS_SECTIONS from './settings_sections';
+
+/**
+ * Settings, one section per address (/settings/staff). A desktop shows the sections in a column beside the open one;
+ * a phone or tablet shows them as a list (/settings), each opening as its own page with a way back. Leaving a section
+ * with unsaved changes asks first (LeaveGuard).
+ */
+export default function SettingsPage({ selected: picked }: { selected?: string }) {
+  const workplace = useWorkplace();
+  const { lg } = useBreakpoint();
+  const sections = SETTINGS_SECTIONS.filter((section) => !section.permission || can(workplace, section.permission));
+  const section = sections.find((candidate) => candidate.value === picked);
+
+  // A section they may not open, or a desktop on /settings: the first one they may.
+  if ((picked && !section) || (!picked && lg)) return <Navigate to={`/settings/${sections[0]!.value}`} replace />;
+
+  if (!section) {
+    return (
+      <>
+        <PageHeader title="Settings" subtitle="Your store, its team, and your own account" />
+        <SettingsNav sections={sections} list />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title={lg ? 'Settings' : section.label} subtitle={!lg ? section.mobileSubtitle : undefined} wrapSubtitle={!lg && !!section.mobileSubtitle} backTo={lg ? undefined : '/settings'} backLabel="Back to settings" />
+      <div className="flex gap-6">
+        {lg && <SettingsNav sections={sections} />}
+        <div className="min-w-0 flex-1">{section.content}</div>
+      </div>
+    </>
+  );
+}
