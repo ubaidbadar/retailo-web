@@ -2,6 +2,7 @@ import ALL_CATEGORIES from '../constants/all_categories';
 import type Menu from '../types/menu';
 import type MenuItem from '../types/menu_item';
 import type MenuSize from '../types/menu_size';
+import { coloursOf, hasColours, type Colour } from './colours';
 
 const words = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
 /** `1/2"` is written many ways: quotes and "inches" become the word people type, "2x4" its two numbers, and "25mm" the same as "25 mm". */
@@ -47,6 +48,24 @@ export default function findProducts({ categories, items }: Pick<Menu, 'categori
     .filter(({ score }) => score >= 0)
     .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name))
     .map(({ item }) => item);
+}
+
+/**
+ * The colours that were typed, straight to the shade: "407", "sunrise 407 large" or "off white". Words that name the
+ * product, its company, category or size narrow it down; whatever is left must be the colour's code or name. Every
+ * company that has the code is listed, so nobody sells the wrong one.
+ */
+export function findColours({ categories, items }: Pick<Menu, 'categories' | 'items'>, search: string, categoryId: string): { product: MenuItem; colour: Colour }[] {
+  const wanted = words(plain(search));
+  if (!wanted.length) return [];
+  const names = new Map(categories.map((category) => [category._id, category.name]));
+  return items
+    .filter((item) => (categoryId === ALL_CATEGORIES || item.categoryId === categoryId) && hasColours(item))
+    .flatMap((product) => {
+      const about = plain([product.name, product.brand, names.get(product.categoryId), ...new Set(product.sizes.map((size) => size.pack))].filter(Boolean).join(' '));
+      const left = wanted.filter((word) => !has(about, word));
+      return left.length ? coloursOf(product).filter((colour) => left.every((word) => colour.code.toLowerCase() === word || has(plain(colour.name), word))).map((colour) => ({ product, colour })) : [];
+    });
 }
 
 /** The product and size with exactly this barcode. */

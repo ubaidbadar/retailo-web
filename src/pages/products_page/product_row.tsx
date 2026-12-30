@@ -3,8 +3,11 @@ import Photo from '../../components/photo';
 import useCan from '../../hooks/useCan';
 import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
+import type MenuSize from '../../types/menu_size';
 import Badge from '../../ui/badge';
 import Drawer from '../../ui/drawer/modal';
+import { colourName } from '@shared/size_name';
+import { hasColours, sizesLabel } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import needsCost from '../../utils/needs_cost';
 import priceRange from '../../utils/price_range';
@@ -18,6 +21,9 @@ interface ProductRowProps {
   onDeleted: (id: string) => void;
 }
 
+/** "407 Large": short enough for a badge. */
+const lowName = (size: MenuSize) => [size.code || colourName(size), size.pack].filter(Boolean).join(' ') || size.name;
+
 /** One product in the list: name, category, price and what is on the shelf. A tap opens it. */
 export default function ProductRow({ product, categories, onSaved, onDeleted }: ProductRowProps) {
   const seesCost = useCan('menu:cost');
@@ -25,8 +31,8 @@ export default function ProductRow({ product, categories, onSaved, onDeleted }: 
   const stock = product.sizes.reduce((sum, size) => sum + size.stock, 0);
   // Of several sizes the total says little when only one ran out: name it, or count them.
   const short = product.sizes.filter((size) => size.minStock > 0 && sizeState(size) !== 'ok');
-  const low = product.sizes.length > 1 ? (short.length === 1 ? `${short[0]!.name} low` : `${short.length} sizes low`) : `Low · ${formatQty(stock, product.unit)}`;
-  const details = [product.brand, categories.find((entry) => entry._id === product.categoryId)?.name, product.sizes.length > 1 ? `${product.sizes.length} sizes` : product.sizes[0]?.name].filter(Boolean).join(' · ');
+  const low = product.sizes.length > 1 ? (short.length === 1 ? `${lowName(short[0]!)} low` : `${short.length} ${hasColours(product) ? 'colours' : 'sizes'} low`) : `Low · ${formatQty(stock, product.unit)}`;
+  const details = [product.brand, categories.find((entry) => entry._id === product.categoryId)?.name, sizesLabel(product)].filter(Boolean).join(' · ');
 
   return (
     <Drawer

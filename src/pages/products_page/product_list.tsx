@@ -19,6 +19,7 @@ import stockState from '../../utils/stock_state';
 import upsertById from '../../utils/upsert_by_id';
 import withParam from '../../utils/with_param';
 import ProductFields from './product_fields';
+import { newProductValues } from './product_form_values';
 import ProductRow from './product_row';
 import productSchema from './product_schema';
 
@@ -65,13 +66,13 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1 basis-60">
-          <SearchInput label="Search products" placeholder="Name, size, brand or barcode" initialValue={search} onSearch={setParam('q')} />
+          <SearchInput label="Search products" placeholder="Name, code, company or barcode" initialValue={search} onSearch={setParam('q')} />
         </div>
         <Can permission="menu:update">
           <FormDrawer
             title="Add product"
             schema={productSchema}
-            defaultValues={{ name: '', brand: '', unit: 'pc', description: '', hidden: false, categoryId: category === ALL_CATEGORIES ? '' : category, sizes: [{ name: '', price: '', stock: '', minStock: '', barcode: '', ...(seesCost && { cost: '' }) }] }}
+            defaultValues={newProductValues(category === ALL_CATEGORIES ? '' : category, seesCost)}
             onSave={(values) => api.post<MenuItem>('/menu/items', values).then((res) => onUpdate({ items: upsertById(menu.items, res.data) }))}
             fields={(form) => <ProductFields isNew categories={menu.categories} {...form} />}
             component={({ open }) => (

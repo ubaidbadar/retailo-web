@@ -5,7 +5,7 @@ import type MenuSize from '../types/menu_size';
 export const sizeState = (size: MenuSize) => (size.stock <= 0 ? 'out' : size.minStock > 0 && size.stock <= size.minStock ? 'low' : 'ok');
 
 /** The worst of a product's sizes that is worth a look: any that ran out and is watched, then any that is low. */
-export default function stockState(product: MenuItem): 'out' | 'low' | 'ok' {
+export default function stockState(product: Pick<MenuItem, 'sizes'>): 'out' | 'low' | 'ok' {
   if (product.sizes.every((size) => size.stock <= 0)) return 'out';
   return product.sizes.some((size) => size.minStock > 0 && size.stock <= size.minStock) ? 'low' : 'ok';
 }

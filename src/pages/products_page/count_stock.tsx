@@ -10,6 +10,8 @@ import fieldError from '../../utils/field_error';
 import formatQty from '../../utils/format_qty';
 import qtyField from '../../utils/qty_field';
 import toast from '../../utils/toast';
+import { hasColours } from '../../utils/colours';
+import CountColours from './count_colours';
 
 interface CountStockProps {
   product: MenuItem;
@@ -44,7 +46,7 @@ export default function CountStock({ product, onSaved }: CountStockProps) {
       fields={({ register, errors }) => (
         <>
           <p className="text-sm text-muted">Type how many are on the shelf. Leave a size empty if you did not count it.</p>
-          {product.sizes.map((size, index) => (
+          {hasColours(product) ? <CountColours product={product} register={register} errors={errors} /> : product.sizes.map((size, index) => (
             <Input
               key={size._id}
               label={`${size.name || 'On the shelf'} (now ${formatQty(size.stock, product.unit)})`}

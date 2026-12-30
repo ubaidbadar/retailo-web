@@ -7,11 +7,13 @@ import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
 import AlertModal from '../../ui/alert_modal/modal';
 import Button from '../../ui/button';
+import { hasColours } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import formatRate from '../../utils/format_rate';
 import getAxiosMessage from '../../utils/get_axios_message';
 import { sizeState } from '../../utils/stock_state';
 import toast from '../../utils/toast';
+import ColourStock from './colour_stock';
 import CountStock from './count_stock';
 import ProductFields from './product_fields';
 import productFormValues from './product_form_values';
@@ -70,7 +72,7 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
         )}
       </div>
 
-      <table className="w-full text-sm">
+      {hasColours(product) ? <ColourStock product={product} /> : <table className="w-full text-sm">
         <thead className="text-xs text-muted">
           <tr className="border-b border-border">
             <th scope="col" className="py-2 text-start font-medium">Size or colour</th>
@@ -92,7 +94,7 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
 
       <section>
         <h3 className="mb-1 text-heading text-ink">Stock history</h3>

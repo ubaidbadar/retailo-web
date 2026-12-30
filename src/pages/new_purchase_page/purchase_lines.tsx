@@ -1,5 +1,6 @@
 import { Trash2 } from 'lucide-react';
 import { useFieldArray, useWatch } from 'react-hook-form';
+import productTitle from '@shared/product_title';
 import { allowsDecimals } from '@shared/units';
 import lineTotal from '@shared/quantity';
 import FormDrawer from '../../components/form_drawer';
@@ -12,12 +13,14 @@ import type MenuItem from '../../types/menu_item';
 import type MenuSize from '../../types/menu_size';
 import IconButton from '../../ui/icon_button';
 import Input from '../../ui/input';
+import { hasColours } from '../../utils/colours';
 import fieldError from '../../utils/field_error';
 import formatRate from '../../utils/format_rate';
 import formatRs from '../../utils/format_rs';
 import parseRate from '../../utils/parse_rate';
 import toast from '../../utils/toast';
 import ProductFields from '../products_page/product_fields';
+import { newProductValues } from '../products_page/product_form_values';
 import productSchema from '../products_page/product_schema';
 
 interface PurchaseLinesProps extends FormComponentProps {
@@ -35,7 +38,7 @@ export default function PurchaseLines({ menu, onAdded, control, register, errors
   const add = (product: MenuItem, size: MenuSize) => {
     if (typed.some((line) => line.sizeId === size._id)) return toast.info(`${product.name} is already on this purchase`);
     append(
-      { itemId: product._id, sizeId: size._id, name: product.name, sizeName: size.name || undefined, unit: product.unit, qty: '', cost: size.cost ? String(size.cost) : '', price: '', now: size.price },
+      { itemId: product._id, sizeId: size._id, name: productTitle(product), sizeName: size.name || undefined, unit: product.unit, qty: '', cost: size.cost ? String(size.cost) : '', price: '', now: size.price },
       { focusName: `items.${typed.length}.qty` },
     );
   };
@@ -49,12 +52,14 @@ export default function PurchaseLines({ menu, onAdded, control, register, errors
         <FormDrawer
           title="Add product"
           schema={productSchema}
-          defaultValues={{ name: '', brand: '', unit: 'pc', description: '', hidden: false, categoryId: '', sizes: [{ name: '', price: '', cost: '', stock: '', minStock: '', barcode: '' }] }}
+          defaultValues={newProductValues('', true)}
           submitLabel="Save and add to the purchase"
           onSave={(values) =>
             api.post<MenuItem>('/menu/items', values).then((res) => {
               onAdded(res.data);
-              add(res.data, res.data.sizes[0]!);
+              // Of several colours nobody knows yet which came: they are searched one by one.
+              if (hasColours(res.data)) toast.success(`${res.data.name} is saved. Now search the colours or codes you bought.`);
+              else add(res.data, res.data.sizes[0]!);
             })
           }
           fields={(form) => <ProductFields isNew categories={menu.categories} {...form} />}

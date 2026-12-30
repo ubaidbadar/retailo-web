@@ -1,6 +1,9 @@
+import type { SizeParts } from '@shared/size_name';
+
 /** One size or colour of a product: what is priced, counted and scanned. A plain product has one, with an empty name. */
-export default interface MenuSize {
+export default interface MenuSize extends SizeParts {
   _id: string;
+  /** What bills call it; with a code or colour, all its parts: "407 Mango Yellow · Large". */
   name: string;
   price: number;
   /** On the shelf now; may be below zero when it was not counted. */

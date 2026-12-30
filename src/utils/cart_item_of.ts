@@ -1,3 +1,4 @@
+import productTitle from '@shared/product_title';
 import type CartItem from '../types/cart_item';
 import type MenuItem from '../types/menu_item';
 import type MenuSize from '../types/menu_size';
@@ -7,7 +8,7 @@ export default function cartItemOf(product: MenuItem, size: MenuSize, qty = 1): 
   return {
     key: `${product._id}|${size._id}`,
     itemId: product._id,
-    name: product.name,
+    name: productTitle(product),
     sizeId: size._id,
     ...(size.name && { sizeName: size.name }),
     unit: product.unit,

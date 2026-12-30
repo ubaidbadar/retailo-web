@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ALL_CATEGORIES from '../constants/all_categories';
 import type MenuItem from '../types/menu_item';
-import findProducts, { bestSize, findBarcode } from './find_products';
+import findProducts, { bestSize, findBarcode, findColours } from './find_products';
 
 const product = (name: string, sizes: string[], extra: Partial<MenuItem> = {}) =>
   ({ _id: name, name, categoryId: 'c1', sizes: sizes.map((size) => ({ _id: `${name}-${size}`, name: size, price: 10, stock: 5 })), ...extra }) as MenuItem;
@@ -44,5 +44,18 @@ describe('findProducts', () => {
   it('finds the exact size of a scanned barcode', () => {
     expect(findBarcode(menu.items, ' 8961001 ')?.size.name).toBe('Off white');
     expect(findBarcode(menu.items, '896')).toBeUndefined();
+  });
+  it('goes straight to the colour that was typed, in every company that has it', () => {
+    const inColours = (name: string, brand: string, colours: [string, string][]) =>
+      product(name, [], { brand, categoryId: 'c2', sizes: colours.flatMap(([code, colour]) => ['Small', 'Large'].map((pack) => ({ _id: brand + code + colour + pack, code, colour, pack, name: `${code} ${colour} · ${pack}`, price: 10, stock: 1, minStock: 0 }))) });
+    const shop = { ...menu, items: [paint, elbow, inColours('Plastic Emulsion', 'Sunrise', [['401', 'Off White'], ['407', 'Mango Yellow']]), inColours('Enamel Gloss', 'Brighto', [['407', 'Sea Green'], ['', 'Ivory']])] };
+    const find = (search: string) => findColours(shop, search, ALL_CATEGORIES).map(({ product: item, colour }) => `${item.brand} ${colour.name}`);
+    expect(find('407')).toEqual(['Sunrise 407 Mango Yellow', 'Brighto 407 Sea Green']);
+    expect(find('407 large sunrise')).toEqual(['Sunrise 407 Mango Yellow']);
+    expect(find('off white')).toEqual(['Sunrise 401 Off White']);
+    expect(find('ivory')).toEqual(['Brighto Ivory']);
+    // The product itself, part of a code, or a plain product: nothing to jump to.
+    for (const search of ['', 'emulsion', 'sunrise large', '40', 'elbow 1']) expect(find(search)).toEqual([]);
+    expect(findProducts(shop, 'emulsion', ALL_CATEGORIES)).toHaveLength(1);
   });
 });
