@@ -1,6 +1,6 @@
 # Retailo Web
 
-One store's counter, stock, purchases, khata and cash book. Made from Restora: the same sign-in, roles, shared counters, customers, khata, offline work and printing. What was a dish is now a product with stock, and an order is now a bill.
+A store's counter, stock, purchases, khata and cash book. Made from Restora: the same sign-in, roles, shared counters, customers, khata, offline work and printing. What was a dish is now a product with stock, and an order is now a bill.
 
 This is the app people use, on phone and computer: React, installable, works without internet.
 

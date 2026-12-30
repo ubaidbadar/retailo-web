@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // Canvas token of src/index.css: behind the app, its splash screen and the phone's status bar.
 const CANVAS = '#F6F7F9';
-const DESCRIPTION = 'Counter sales, stock, purchases and khata for one store.';
+const DESCRIPTION = 'Counter sales, stock, purchases and khata for stores.';
 
 export default defineConfig(({ mode }) => {
   // index.html's link previews need the app's full address. Set VITE_APP_URL in .env for production.

@@ -22,7 +22,7 @@ export default function LeaveCard() {
       .then((res) => {
         useAuthStore.getState().setMe(res.data.me);
         toast.success(`You left ${name}`);
-        navigate('/join', { replace: true });
+        navigate('/stores', { replace: true });
       })
       .catch((err) => toast.error(getAxiosMessage(err)));
 

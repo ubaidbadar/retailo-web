@@ -1,4 +1,4 @@
-import { Lock, LogOut, UserCog, Users } from 'lucide-react';
+import { Lock, LogOut, Store, UserCog, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import DropdownMenu from '../../ui/dropdown_menu';
@@ -13,7 +13,7 @@ interface UserMenuDropdownProps {
   trigger: (isOpen: boolean) => ReactNode;
 }
 
-/** The items of the user menu: account, other accounts on this browser, sign out of all. */
+/** The items of the user menu: account, other accounts on this browser, stores, sign out of all. */
 export default function UserMenuDropdown({ compact, terminal, trigger }: UserMenuDropdownProps) {
   const navigate = useNavigate();
 
@@ -22,6 +22,7 @@ export default function UserMenuDropdown({ compact, terminal, trigger }: UserMen
     : [
         { label: 'Account settings', icon: UserCog, onClick: () => navigate('/settings/account') },
         { label: 'Switch account', icon: Users, onClick: () => navigate('/accounts') },
+        { label: 'Stores', icon: Store, onClick: () => navigate('/stores') },
         { label: 'Sign out', icon: LogOut, onClick: () => void signOutCurrent() },
         { label: 'Sign out of all accounts', icon: LogOut, danger: true, onClick: () => void signOut() },
       ];

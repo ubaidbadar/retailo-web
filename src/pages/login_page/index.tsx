@@ -8,9 +8,8 @@ import fieldError from '../../utils/field_error';
 import safeNext from '../../utils/safe_next';
 import authApi from '../../config/auth_api';
 import GoogleSignIn from '../../components/google_sign_in';
-import useGet from '../../hooks/useGet';
-import type StoreState from '../../types/store_state';
 import useAuthStore from '../../store/auth_store';
+import APP_NAME from '../../constants/app_name';
 import loginSchema from './schema';
 
 /** Sign in with email and password. With `?add=1` it adds another account to this browser. */
@@ -18,16 +17,15 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const { data: store } = useGet<StoreState>('/public/store');
   const adding = params.get('add') === '1';
 
   return (
     <AuthCard
       title={adding ? 'Add another account' : 'Sign in'}
-      subtitle={adding ? 'Sign in with another account. You can switch between them from the account menu.' : store?.name ? `Welcome back to ${store.name}.` : 'Welcome back.'}
+      subtitle={adding ? 'Sign in with another account. You can switch between them from the account menu.' : `Welcome back to ${APP_NAME}.`}
       footer={
         <>
-          {store?.ready === false ? 'Setting up the store?' : 'Invited to join?'}{' '}
+          New to {APP_NAME}?{' '}
           <Button as={Link} to={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} variant="primaryLink">
             Create an account
           </Button>

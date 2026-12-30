@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import LogoField from '../../components/logo_field';
 import SetupForm from '../../components/setup_form';
 import SetupShell from '../../components/setup_shell';
+import Button from '../../ui/button';
 import Input from '../../ui/input';
 import fieldError from '../../utils/field_error';
 import api from '../../config/api';
@@ -15,6 +16,14 @@ export default function OnboardingPage() {
     <SetupShell
       title="Your store"
       description="Printed on receipts. You can change all of it later in Settings."
+      footer={
+        <>
+          Joining someone else's store?{' '}
+          <Button as={Link} to="/stores" variant="primaryLink">
+            See your invitations
+          </Button>
+        </>
+      }
     >
       <SetupForm
         schema={onboardingSchema}

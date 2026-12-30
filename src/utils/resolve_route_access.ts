@@ -43,7 +43,7 @@ export default function resolveRouteAccess(
     }
 
     if (policy.restaurant && !me?.workplace) {
-      return { type: 'redirect', to: '/join' };
+      return { type: 'redirect', to: '/stores' };
     }
 
     if (policy.permission && !can(me?.workplace, policy.permission)) {

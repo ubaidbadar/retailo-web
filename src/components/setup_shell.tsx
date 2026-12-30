@@ -8,10 +8,12 @@ interface SetupShellProps {
   title: string;
   description: string;
   children: ReactNode;
+  /** A line under the card, e.g. the link to invitations. */
+  footer?: ReactNode;
 }
 
 /** The first-run setup: a top bar with the logo and who is signed in, and the form in a card. */
-export default function SetupShell({ title, description, children }: SetupShellProps) {
+export default function SetupShell({ title, description, children, footer }: SetupShellProps) {
   const email = useAuthStore((state) => state.me?.user.email);
   return (
     <div className="min-h-dvh bg-canvas font-body text-ink">
@@ -34,6 +36,7 @@ export default function SetupShell({ title, description, children }: SetupShellP
           </header>
           {children}
         </section>
+        {footer && <p className="mt-4 text-sm text-muted">{footer}</p>}
       </main>
     </div>
   );

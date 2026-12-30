@@ -74,7 +74,7 @@ describe('resolveRouteAccess', () => {
     me.workplace = null;
     expect(resolve([{ auth: true }, { restaurant: true }], { me })).toEqual({
       type: 'redirect',
-      to: '/join',
+      to: '/stores',
     });
   });
 

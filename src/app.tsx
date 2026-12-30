@@ -29,7 +29,7 @@ import OrdersPage from './pages/orders_page';
 import WhatsAppPage from './pages/whatsapp_page';
 import PosPage from './pages/pos_page';
 import ResetPasswordPage from './pages/reset_password_page';
-import JoinPage from './pages/join_page';
+import StoresPage from './pages/stores_page';
 import SettingsPage from './pages/settings_page';
 import SETTINGS_SECTIONS from './pages/settings_page/settings_sections';
 import SignupPage from './pages/signup_page';
@@ -67,7 +67,7 @@ const routes: RouteObject[] = [
         handle: { web: true } satisfies RouteAccess,
         children: [
           { path: 'accounts', element: <AccountsPage /> },
-          { path: 'join', element: <JoinPage /> },
+          { path: 'stores', element: <StoresPage /> },
           { path: 'onboarding', element: <OnboardingPage /> },
         ],
       },
