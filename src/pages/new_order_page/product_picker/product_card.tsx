@@ -28,17 +28,19 @@ export default function ProductCard({ line: { product, colour, sizes }, category
   const title = colour ? colour.name : product.name;
   const details = [...(colour ? [productTitle(product)] : [product.brand, whichColour && sizesLabel(product)]), ...ownValues(product, category)].filter(Boolean).join(' · ');
   const chosen = lines.length > 0;
+  /** Nothing to choose: its one button sits beside the name, so a phone shows twice as many products. */
+  const single = !whichColour && shown.length === 1;
 
   return (
-    <li className={`flex flex-col gap-3 rounded-card bg-surface p-3 shadow-card ${chosen ? 'ring-2 ring-primary' : ''}`}>
+    <li className={`flex gap-3 rounded-card ${single ? 'items-center justify-between' : 'flex-col'} bg-surface p-3 shadow-card ${chosen ? 'ring-2 ring-primary' : ''}`}>
       <div className="min-w-0">
         <h2 className="wrap-break-word text-sm leading-5 font-semibold text-ink"><bdi>{title}</bdi></h2>
         {details && <p className="truncate text-xs text-muted"><bdi>{details}</bdi></p>}
       </div>
-      <div className="mt-auto grid grid-cols-3 gap-2">
+      <div className={single ? 'w-32 shrink-0' : 'mt-auto grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2'}>
         {whichColour ? (
           <SizePicker product={product} search={search} onAdd={onAdd} component={({ open }) => (
-            <button type="button" onClick={open} className={`${sizeButtonClasses} col-span-3 items-center text-sm font-semibold text-ink`}>
+            <button type="button" onClick={open} className={`${sizeButtonClasses} col-span-full items-center text-sm font-semibold text-ink`}>
               Pick a colour or code
             </button>
           )} />

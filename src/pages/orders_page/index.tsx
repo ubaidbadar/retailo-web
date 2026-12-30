@@ -1,6 +1,4 @@
 import { useSearchParams } from 'react-router';
-import { AddLink } from '../../components/add_button';
-import Can from '../../components/can';
 import DaysFilter, { useDays } from '../../components/days_filter';
 import PageHeader from '../../components/page_header';
 import SearchInput from '../../components/search_input';
@@ -21,11 +19,8 @@ export default function OrdersPage() {
     <>
       <PageHeader title="Bills" subtitle={formatDayRange(from, to)}>
         <DaysFilter title="Show bills of" submitLabel="Show bills" />
-        <Can permission="orders:create">
-          <AddLink className="hidden lg:flex" to="/orders/new">New sale</AddLink>
-        </Can>
       </PageHeader>
-      <div className="mb-4 lg:max-w-md">
+      <div className="mb-4">
         <SearchInput label="Search by bill number, customer or product" placeholder="Bill number, customer or product" initialValue={q} onSearch={(value) => setParams((prev) => withParam(prev, 'q', value), { replace: true })} delay={300} />
       </div>
       {from === today && to === today ? <TodayBills /> : <OrderHistory key={`${from}_${to}_${q}_${show}`} from={from} to={to} q={q} show={show} />}

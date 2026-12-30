@@ -22,10 +22,10 @@ export default function ColourRow({ index, name, rows, onRemove, register, error
     <li className="flex flex-col gap-2 py-3">
       <div className="flex items-start gap-2">
         <div className="w-24 shrink-0">
-          <Input aria-label={`Code of ${name}`} placeholder="Code" {...register(`colours.${index}.code`)} error={fieldError(errors, `colours.${index}.code`)} />
+          <Input label="Code" aria-label={`Code of ${name}`} {...register(`colours.${index}.code`)} error={fieldError(errors, `colours.${index}.code`)} />
         </div>
         <div className="min-w-0 flex-1">
-          <Input aria-label={`Colour of ${name}`} placeholder="Colour" dir="auto" {...register(`colours.${index}.colour`)} error={fieldError(errors, `colours.${index}.colour`)} />
+          <Input label="Colour" aria-label={`Colour of ${name}`} dir="auto" {...register(`colours.${index}.colour`)} error={fieldError(errors, `colours.${index}.colour`)} />
         </div>
         <IconButton type="button" icon={Trash2} aria-label={`Remove ${name}`} onClick={onRemove} />
       </div>

@@ -15,6 +15,8 @@ import quickAddSchema from './quick_add_schema';
 interface QuickAddProps {
   /** What was searched for: the name, or the barcode of an unknown scan. */
   search: string;
+  /** Other products were found: adding a new one is not the main thing to do. */
+  quiet?: boolean;
   onAdd: (item: CartItem) => void;
 }
 
@@ -22,7 +24,7 @@ interface QuickAddProps {
  * Sells a product nobody has entered yet: a name and a price are enough. It is saved on the server together with the
  * bill, so it works offline and a bill that is never made leaves no half product behind.
  */
-export default function QuickAdd({ search, onAdd }: QuickAddProps) {
+export default function QuickAdd({ search, quiet = false, onAdd }: QuickAddProps) {
   const scanned = /^\d{6,}$/.test(search);
   const name = search.charAt(0).toUpperCase() + search.slice(1);
 
@@ -56,7 +58,7 @@ export default function QuickAdd({ search, onAdd }: QuickAddProps) {
         </>
       )}
       component={({ open }) => (
-        <Button type="button" icon={Plus} onClick={open}>
+        <Button type="button" variant={quiet ? 'outline' : 'primary'} icon={Plus} onClick={open}>
           {scanned ? 'Add this barcode' : `Add “${search}”`}
         </Button>
       )}

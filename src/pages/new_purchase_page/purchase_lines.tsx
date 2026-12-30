@@ -85,7 +85,7 @@ export default function PurchaseLines({ menu, onAdded, control, register, errors
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Input label={`Quantity (${line.unit})`} inputMode={allowsDecimals(line.unit) ? 'decimal' : 'numeric'} required {...register(`items.${index}.qty`)} error={fieldError(errors, `items.${index}.qty`)} />
               <Input label={`Cost of one ${line.unit}`} inputMode="decimal" required {...register(`items.${index}.cost`)} error={fieldError(errors, `items.${index}.cost`)} />
-              {canEditProducts && <Input label={`New selling price (now ${formatRate(line.now)})`} inputMode="decimal" placeholder="No change" {...register(`items.${index}.price`)} error={fieldError(errors, `items.${index}.price`)} />}
+              {canEditProducts && <Input label={`Sell at (now ${formatRate(line.now)})`} inputMode="decimal" placeholder="No change" {...register(`items.${index}.price`)} error={fieldError(errors, `items.${index}.price`)} />}
             </div>
           </li>
         ))}

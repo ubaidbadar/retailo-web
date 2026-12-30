@@ -14,7 +14,7 @@ export default function saleLines(menu: Pick<Menu, 'categories' | 'items'>, sear
   const others = findProducts(menu, search, category).filter((product) => !named.has(product));
   const products = [...named, ...others];
   const lines: StockLine[] =
-    category === ALL_CATEGORIES ? [...stockLines([...named], {}, searched), ...wholeProducts(others, {})] : stockLines(products, filters, searched);
+    category === ALL_CATEGORIES ? [...stockLines([...named], filters, searched), ...wholeProducts(others, filters)] : stockLines(products, filters, searched);
   if (!search.trim()) return { products, searched, lines };
   return {
     products,

@@ -11,6 +11,7 @@ import SearchInput from '../../components/search_input';
 import SkeletonList from '../../components/skeleton_list';
 import useGet from '../../hooks/useGet';
 import type Supplier from '../../types/supplier';
+import formatPhone from '../../utils/format_phone';
 import formatRs from '../../utils/format_rs';
 
 /** Who the store buys from, and what it owes each of them. */
@@ -19,7 +20,7 @@ export default function SuppliersPage() {
   const [search, setSearch] = useState('');
   const owed = (data ?? []).reduce((sum, supplier) => sum + Math.max(0, supplier.balance), 0);
   const q = search.toLowerCase();
-  const shown = (data ?? []).filter((supplier) => supplier.name.toLowerCase().includes(q) || supplier.phone?.includes(q));
+  const shown = (data ?? []).filter((supplier) => supplier.name.toLowerCase().includes(q) || (supplier.phone && (supplier.phone.includes(q) || (q.replace(/\D/g, '') && formatPhone(supplier.phone).replace('-', '').includes(q.replace(/\D/g, ''))))));
 
   return (
     <>
@@ -43,7 +44,7 @@ export default function SuppliersPage() {
                 <Link to={`/suppliers/${supplier._id}`} className="flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2.5 shadow-card -outline-offset-2 hover:bg-sunken">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-ink"><bdi>{supplier.name}</bdi></span>
-                    {supplier.phone && <span className="block text-sm tabular-nums text-muted">{supplier.phone}</span>}
+                    {supplier.phone && <span className="block text-sm tabular-nums text-muted">{formatPhone(supplier.phone)}</span>}
                   </span>
                   <span className="shrink-0 text-end">
                     <span className={`block font-semibold tabular-nums ${supplier.balance > 0 ? 'text-warning-800' : 'text-ink'}`}>{formatRs(Math.abs(supplier.balance))}</span>

@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import type FormComponentProps from '../../../types/form_component_props';
 import Button from '../../../ui/button';
@@ -10,8 +10,7 @@ import formatRs from '../../../utils/format_rs';
 import parseAmount from '../../../utils/parse_amount';
 
 /** Discounts are the exception, so the box hides behind "Add discount"; an order that already has one shows it. */
-export default function DiscountField({ control, register, errors, customerAction }: FormComponentProps & { customerAction: ReactNode }) {
-  const inputId = useId();
+export default function DiscountField({ control, register, errors }: FormComponentProps) {
   const [discount, items] = useWatch({ control, name: ['discount', 'items'] });
   const entered = parseAmount(discount);
   const applied = calcTotals(items ?? [], entered, 0).discount;
@@ -22,20 +21,17 @@ export default function DiscountField({ control, register, errors, customerActio
   const field = register('discount');
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
-        {expanded ? (
-          <label htmlFor={inputId} className="min-w-0 text-base text-ink">Discount (Rs)</label>
-        ) : (
+      {!expanded && (
+        <div className="flex min-h-control items-center">
           <Button type="button" variant="primaryLink" icon={Plus} className="text-sm" onClick={() => setOpen(true)}>
             Add discount
           </Button>
-        )}
-        <div className="min-w-0 shrink-0">{customerAction}</div>
-      </div>
+        </div>
+      )}
       {expanded && (
         <>
           <Input
-            id={inputId}
+            label="Discount (Rs)"
             inputMode="numeric"
             autoFocus={open}
             {...field}

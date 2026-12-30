@@ -2,8 +2,8 @@ import formatRs from '../../utils/format_rs';
 
 interface NumberListProps {
   title: string;
-  /** `strong` is the line the others lead to. */
-  rows: { label: string; amount: number; minus?: boolean; strong?: boolean }[];
+  /** `strong` is the line the others lead to; `apart` is under a line because it is not one of them. */
+  rows: { label: string; amount: number; minus?: boolean; strong?: boolean; apart?: boolean }[];
   note?: string;
 }
 
@@ -14,7 +14,7 @@ export default function NumberList({ title, rows, note }: NumberListProps) {
       <h2 className="mb-3 text-heading text-ink">{title}</h2>
       <dl className="flex flex-col gap-2.5 text-sm">
         {rows.map((row) => (
-          <div key={row.label} className={`flex justify-between gap-4 ${row.strong ? 'border-t border-border pt-2.5 text-base font-semibold text-ink' : 'text-body'}`}>
+          <div key={row.label} className={`flex justify-between gap-4 ${row.strong ? 'border-t border-border pt-2.5 text-base font-semibold text-ink' : `text-body ${row.apart ? 'border-t border-border pt-2.5' : ''}`}`}>
             <dt>{row.label}</dt>
             <dd className={`whitespace-nowrap tabular-nums ${row.strong ? '' : 'font-medium text-ink'}`}>{row.minus && row.amount ? '− ' : ''}{formatRs(row.amount)}</dd>
           </div>

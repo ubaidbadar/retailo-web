@@ -22,6 +22,7 @@ export default function BottomNav() {
         <div className="-mx-px flex w-[112px] shrink-0 flex-col">
           <svg width="112" height="64" viewBox="0 0 112 64" className="block shrink-0">
             <g transform="translate(0 .5)">
+              <path d={`${EDGE}Z`} className="fill-canvas" />
               <path d={`${EDGE}V64H0Z`} className="fill-surface" />
               <path d={EDGE} className="fill-none stroke-border" />
             </g>

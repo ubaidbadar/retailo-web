@@ -65,12 +65,16 @@ export default function DashboardNumbers({ from, to }: DashboardNumbersProps) {
         <StatCard label="New customers" value={stats.newCustomers} />
         <StatCard label="Cancelled bills" value={stats.cancelledCount} />
       </section>
-      <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
-        <MoneyIn stats={stats} />
-        {stats.profit && <ProfitCard sales={stats.sales} profit={stats.profit} />}
-        <TopProducts top={data.top} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          <MoneyIn stats={stats} />
+          <TopProducts top={data.top} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          {stats.profit && <ProfitCard sales={stats.sales} profit={stats.profit} />}
+          <SlippingList customers={data.slipping} total={data.slippingTotal} />
+        </div>
       </div>
-      <SlippingList customers={data.slipping} total={data.slippingTotal} />
     </div>
   );
 }

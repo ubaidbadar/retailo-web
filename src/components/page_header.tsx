@@ -14,8 +14,8 @@ interface PageHeaderProps {
 
 export default function PageHeader({ title, subtitle, wrapSubtitle = false, children, backTo, backLabel }: PageHeaderProps) {
   return (
-    <header className="mb-5 flex justify-between gap-x-3 gap-y-3 lg:mb-6">
-      <div className="flex min-w-0 items-start gap-1">
+    <header className="mb-5 flex flex-wrap justify-between gap-x-3 gap-y-3 sm:flex-nowrap lg:mb-6">
+      <div className={`flex min-w-0 grow items-start gap-1 ${backTo ? 'basis-52' : 'basis-26'} sm:basis-auto`}>
         <div className="grid min-w-0">
           <div className="flex min-w-0 items-center gap-1">
             {backTo && <BackButton className="-my-[0.8125rem] shrink-0" iconOnly to={backTo} label={backLabel} />}

@@ -460,6 +460,51 @@
 }
 
 @layer components {
+  /* ui/field_shell: the label sits on the box's top edge. While the box is empty and not in use it rests in the middle,
+     where the placeholder would be; the placeholder waits until the box is in use. */
+  .field-label {
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    inset-block-start: 0;
+    max-inline-size: calc(100% - 1.25rem);
+    padding-inline: 0.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-chip);
+    background-color: var(--color-surface);
+    color: var(--color-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    translate: 0 -50%;
+    transition: inset-block-start 150ms var(--ease-emphasized), font-size 150ms var(--ease-emphasized), color 150ms;
+  }
+  .field:has(:focus) .field-label { color: var(--color-primary); }
+  .field:has([aria-invalid='true']) .field-label { color: var(--color-danger-700); }
+  .field:has(:disabled) .field-label { color: var(--color-muted); }
+  .field:has(:is(input, textarea):placeholder-shown:not(:focus, :autofill)),
+  .field:has(select:not(:focus) > option[value='']:checked) {
+    & .field-label {
+      inset-block-start: calc(var(--spacing-control) / 2);
+      max-inline-size: calc(100% - 1.25rem);
+      background-color: transparent;
+      color: var(--color-muted);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.5rem;
+      @media (width >= 40rem) { font-size: 0.875rem; }
+    }
+    /* !important: the box's own colours are utilities, which come after this layer. */
+    & ::placeholder { color: transparent !important; }
+    & select { color: transparent !important; }
+    /* Beside its icon, or clear of the arrow or button at its end. */
+    &:has(svg:first-child + input) .field-label { inset-inline-start: 2.25rem; max-inline-size: calc(100% - 2.875rem); }
+    &:has(select, button) .field-label { max-inline-size: calc(100% - 3.25rem); }
+  }
+  .field option { color: var(--color-ink); }
+
   /* Native <details> (ui/accordion.tsx): the panel animates its height where interpolate-size is supported
      and simply opens elsewhere. */
   .disclosure {

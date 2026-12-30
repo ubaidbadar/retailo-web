@@ -39,7 +39,7 @@ export default function CustomerResult({ customer, query }: CustomerResultProps)
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted">
-        {customer.khataBalance > 0 ? <Badge variant="warning">Owes {formatRs(customer.khataBalance)}</Badge> : <span>{customer.orderCount ? `${customer.orderCount} bills` : 'New'}</span>}
+        {customer.khataBalance > 0 ? <Badge variant="warning">Owes {formatRs(customer.khataBalance)}</Badge> : <span>{customer.orderCount ? customer.orderCount === 1 ? '1 bill' : `${customer.orderCount} bills` : 'New'}</span>}
         {customer.lastOrderAt && <span>{formatAgo(customer.lastOrderAt)}</span>}
       </span>
     </>

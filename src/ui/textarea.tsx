@@ -18,8 +18,9 @@ export default function Textarea({
   return (
     <FieldShell label={label} required={required} error={error}>
       <textarea
-        className={`${formInputBaseClasses} py-2.5 resize-y min-h-25 ${className}`}
+        className={`${formInputBaseClasses} block py-2.5 resize-y min-h-25 ${className}`}
         {...props}
+        placeholder={props.placeholder || (label ? ' ' : undefined)}
         aria-invalid={!!error}
         aria-required={required}
       />

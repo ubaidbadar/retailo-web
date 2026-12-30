@@ -48,7 +48,7 @@ const orderSchema = z
     const unpriced = order.items.find((item) => !(item.price > 0));
     if (unpriced) ctx.addIssue({ code: 'custom', path: ['items'], message: `Enter the price of ${unpriced.name}` });
     if (order.type === 'delivery' && !order.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'Enter the delivery address' });
-    if (order.paymentStatus === 'khata' && !order.customerId && !order.newPhone) ctx.addIssue({ code: 'custom', path: ['paymentStatus'], message: 'Khata needs a customer. Pick one below.' });
+    if (order.paymentStatus === 'khata' && !order.customerId && !order.newPhone) ctx.addIssue({ code: 'custom', path: ['paymentStatus'], message: 'Khata needs a customer. Select one.' });
   })
   // Fields of a choice that was changed before saving must not be sent.
   .transform((order) => ({

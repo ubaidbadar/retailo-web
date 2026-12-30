@@ -58,7 +58,7 @@ export default function CartLines({ control, setValue, errors, centerEmpty = fal
       cancelText="Keep it"
       onConfirm={onClear}
       component={({ open }) => (
-        <Button type="button" variant="ghost" size="sm" icon={Trash2} className="my-2 self-start text-muted!" onClick={open}>
+        <Button type="button" variant="ghost" size="sm" icon={Trash2} className="-ms-3 self-start text-muted!" onClick={open}>
           Clear bill
         </Button>
       )}

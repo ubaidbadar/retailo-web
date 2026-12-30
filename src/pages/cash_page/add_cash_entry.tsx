@@ -7,6 +7,7 @@ import PAYMENT_LABELS from '../../constants/payment_labels';
 import PAYMENT_METHODS from '../../constants/payment_methods';
 import Chips from '../../ui/chips';
 import Input from '../../ui/input';
+import Select from '../../ui/select';
 import amountField from '../../utils/amount_field';
 import fieldError from '../../utils/field_error';
 import requiredText from '../../utils/required_text';
@@ -45,7 +46,7 @@ export default function AddCashEntry({ onSaved }: { onSaved: () => void }) {
           <Chips register={register} name="type" label="What was it?" options={TYPES} value="expense" wrap showLabel />
           <Input label="Amount (Rs)" inputMode="numeric" required autoFocus {...register('amount')} error={fieldError(errors, 'amount')} />
           <Input label="For what" dir="auto" required placeholder="e.g. Rent, tea, owner took home" {...register('note')} error={fieldError(errors, 'note')} />
-          <Chips register={register} name="method" label="By" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} value="cash" wrap showLabel />
+          <Select label="By" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} {...register('method')} />
         </>
       )}
       component={({ open }) => <AddButton onClick={open}>Add entry</AddButton>}

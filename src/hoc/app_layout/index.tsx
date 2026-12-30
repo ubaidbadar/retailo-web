@@ -33,8 +33,8 @@ function AppLayoutFrame({ lg, me, place }: { lg: boolean; me: ReturnType<typeof 
           : "min-h-dvh max-w-7xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 xl:px-8 xl:pt-8 xl:pb-12"
         }`}
       >
-        {/* The wide counter screen keeps its bill and payment columns over the right side. */}
-        <div className={selling ? 'xl:pe-[42.5rem]' : ''}>
+        {/* The wide counter screen keeps its bill over the right side. */}
+        <div className={selling ? 'xl:pe-104' : ''}>
           <SyncStatus />
         </div>
         <div key={place} className="contents">

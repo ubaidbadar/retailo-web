@@ -11,6 +11,7 @@ import SkeletonList from '../../components/skeleton_list';
 import StatCard from '../../components/stat_card';
 import useGet from '../../hooks/useGet';
 import type Customer from '../../types/customer';
+import formatPhone from '../../utils/format_phone';
 import formatRs from '../../utils/format_rs';
 import withParam from '../../utils/with_param';
 
@@ -62,15 +63,15 @@ export default function KhataPage() {
               <Link to={`/customers/${customer._id}?tab=khata`}
                 className="flex min-w-0 flex-auto basis-64 items-center gap-3 text-start -outline-offset-2 hover:bg-hover">
                 <span className="min-w-0 flex-1">
-                  <strong className="block truncate text-sm text-ink">{customer.name}</strong>
-                  <span className="block text-xs text-muted">{customer.phone}</span>
+                  <strong className="block truncate text-sm text-ink"><bdi>{customer.name}</bdi></strong>
+                  <span className="block text-xs text-muted">{formatPhone(customer.phone)}</span>
                 </span>
                 <strong className="shrink-0 text-sm tabular-nums text-ink">{formatRs(customer.khataBalance)}</strong>
-                <span className="shrink-0 text-xs font-medium text-accent-text">View ledger</span>
+                <span className="hidden shrink-0 text-xs font-medium text-accent-text sm:inline">View ledger</span>
               </Link>
-              <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+              <div className="ms-auto flex items-center justify-end gap-2 max-sm:w-full max-sm:*:flex-1">
                 <WhatsAppLink phone={customer.phone} message={`Hello ${customer.name}, your outstanding balance with ${restaurant ?? 'our store'} is ${formatRs(customer.khataBalance)}. Please let us know when you can settle it. Thank you.`}>Remind</WhatsAppLink>
-                <RecordPayment customer={customer} />
+                <RecordPayment customer={customer} variant="secondary" />
               </div>
             </li>
           ))}

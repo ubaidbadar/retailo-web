@@ -4,17 +4,18 @@ import FormDrawer from '../../components/form_drawer';
 import PAYMENT_LABELS from '../../constants/payment_labels';
 import PAYMENT_METHODS from '../../constants/payment_methods';
 import getCache from '../../store/get_cache';
+import type ButtonProps from '../../types/button_props';
 import type Customer from '../../types/customer';
 import type KhataEntry from '../../types/khata_entry';
 import Button from '../../ui/button';
-import Chips from '../../ui/chips';
 import Input from '../../ui/input';
+import Select from '../../ui/select';
 import fieldError from '../../utils/field_error';
 import formatRs from '../../utils/format_rs';
 import toast from '../../utils/toast';
 import paymentSchema from './payment_schema';
 
-export default function RecordPayment({ customer }: { customer: Customer }) {
+export default function RecordPayment({ customer, variant = 'primary' }: { customer: Customer; variant?: ButtonProps['variant'] }) {
   const owes = customer.khataBalance > 0;
   return (
     <Can permission="customers:khata">
@@ -45,11 +46,11 @@ export default function RecordPayment({ customer }: { customer: Customer }) {
         fields={({ register, errors }) => (
           <>
             <Input label="Amount received (Rs)" inputMode="numeric" autoFocus required {...register('amount')} error={fieldError(errors, 'amount')} />
-            <Chips register={register} name="method" label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} value="cash" wrap showLabel />
+            <Select label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} {...register('method')} />
             <Input label="Note (optional)" dir="auto" {...register('note')} error={fieldError(errors, 'note')} />
           </>
         )}
-        component={({ open }) => <Button variant={owes ? 'primary' : 'ghost'} className="shrink-0" onClick={open}>Record payment</Button>}
+        component={({ open }) => <Button variant={owes ? variant : 'ghost'} className="shrink-0" onClick={open}>Record payment</Button>}
       />
     </Can>
   );

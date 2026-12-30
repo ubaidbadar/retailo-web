@@ -20,7 +20,6 @@ import Form from '../../ui/form';
 import formatRs from '../../utils/format_rs';
 import lockTerminal from '../../utils/lock_terminal';
 import offlineBill, { offlineNumber } from '../../utils/offline_bill';
-import { wantsReceipt } from '../../utils/print_receipt_choice';
 import printSlip from '../../utils/print_slip';
 import refreshMenu from '../../utils/refresh_menu';
 import syncOutbox from '../../utils/sync_outbox';
@@ -30,7 +29,6 @@ import upsertById from '../../utils/upsert_by_id';
 import { clearDraft, freshLines, openDraft } from '../../utils/bill_draft';
 import CartBar from './cart_bar';
 import CartPanel from './cart_panel';
-import CartLines from './cart_panel/cart_lines';
 import KeepDraft from './keep_draft';
 import PlaceOrderBar from './place_order_bar';
 import ProductPicker from './product_picker';
@@ -51,9 +49,9 @@ function Main({ customer, menu, onClear, ...props }: FormComponentProps & { cust
   const { xl } = useBreakpoint();
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 xl:pe-[42.5rem]">
-      <div className={`flex min-w-0 flex-1 flex-col ${xl ? 'overflow-y-auto px-6 py-5' : 'pb-20 lg:overflow-y-auto lg:px-6 lg:py-5'}`}>
-        <header className="mb-5 flex items-center gap-3">
+    <div className="flex min-h-0 min-w-0 flex-1 xl:pe-104">
+      <div className={`flex min-w-0 flex-1 flex-col ${xl ? 'overflow-y-auto px-6 pb-5' : 'pb-20 lg:overflow-y-auto lg:px-6'}`}>
+        <header className="mb-1 flex items-center gap-1 md:mb-4 lg:pt-5">
           <BackButton className="-ms-2" iconOnly to="/orders" />
           <h1 className="h2 text-ink">New sale</h1>
         </header>
@@ -62,18 +60,11 @@ function Main({ customer, menu, onClear, ...props }: FormComponentProps & { cust
       </div>
 
       {xl ? (
-        <div className="fixed inset-y-0 inset-e-0 z-30 flex w-170 border-s border-border bg-surface">
-          <section aria-label="Bill" className="flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-e border-border">
-            <h2 className="border-b border-border p-5 text-heading text-ink">Bill</h2>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
-              <CartLines {...props} centerEmpty onClear={onClear} />
-            </div>
-          </section>
-          <aside aria-label="Payment" className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <CartPanel {...props} taxByPaymentMethod={taxByPaymentMethod} heading="Payment" picked={customer} onClear={onClear} />
-            <PlaceOrderBar {...props} taxByPaymentMethod={taxByPaymentMethod} />
-          </aside>
-        </div>
+        <aside aria-label="Bill" className="fixed inset-y-0 inset-e-0 z-30 flex w-104 flex-col border-s border-border bg-surface">
+          <h2 className="border-b border-border px-5 py-4 text-heading text-ink">Bill</h2>
+          <CartPanel {...props} docked taxByPaymentMethod={taxByPaymentMethod} picked={customer} onClear={onClear} />
+          <PlaceOrderBar {...props} taxByPaymentMethod={taxByPaymentMethod} />
+        </aside>
       ) : (
         <DockedSheet label="Bill" component={({ open }) => <CartBar control={props.control} taxByPaymentMethod={taxByPaymentMethod} onOpen={open} />}>
           <CartPanel {...props} taxByPaymentMethod={taxByPaymentMethod} picked={customer} onClear={onClear} />
@@ -121,7 +112,6 @@ export default function NewOrderPage() {
     clearDraft();
     takeFromStock(lines);
     const print = () => void printSlip(saved);
-    if (wantsReceipt()) print();
     toast.success(message, { label: 'Print receipt', onClick: print });
     // A terminal set to lock after every bill hands over to the next person.
     if (useAuthStore.getState().me?.device?.settings.lockAfterOrder) return void lockTerminal();

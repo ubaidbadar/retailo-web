@@ -16,7 +16,6 @@ import type Menu from '../../types/menu';
 import type Purchase from '../../types/purchase';
 import type Supplier from '../../types/supplier';
 import Button from '../../ui/button';
-import Chips from '../../ui/chips';
 import Form from '../../ui/form';
 import Input from '../../ui/input';
 import Select from '../../ui/select';
@@ -64,7 +63,7 @@ export default function NewPurchasePage() {
     <>
       <PageHeader title="New purchase" backTo="/purchases" backLabel="Back to purchases" />
       <Form
-        className="grid max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
+        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
         schema={purchaseSchema}
         defaultValues={{ supplierId: params.get('supplier') ?? '', billNo: '', items: [], discount: '', extra: '', paid: '', method: 'cash', note: '' }}
         noValidate
@@ -105,7 +104,7 @@ export default function NewPurchasePage() {
               {canPay && (
                 <>
                   <Input label="Paid now (Rs)" inputMode="numeric" placeholder="0" {...props.register('paid')} error={fieldError(props.errors, 'paid')} />
-                  <Chips register={props.register} name="method" label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} value="cash" wrap showLabel />
+                  <Select label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} {...props.register('method')} />
                 </>
               )}
               <Input label="Note (optional)" dir="auto" {...props.register('note')} error={fieldError(props.errors, 'note')} />

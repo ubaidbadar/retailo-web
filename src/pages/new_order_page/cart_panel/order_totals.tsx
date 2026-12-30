@@ -19,7 +19,8 @@ export default function OrderTotals({ control, taxByPaymentMethod }: OrderTotals
   const left = totals.total - parseAmount(paidNow);
   return (
     <div className="flex flex-col gap-2">
-      <TotalsList totals={totals} taxRate={taxRate} deliveryFee={deliveryFee} />
+      {/* With nothing added or taken off, the total by Save bill says it all. */}
+      {Boolean(totals.discount || taxRate || deliveryFee) && <TotalsList totals={totals} taxRate={taxRate} deliveryFee={deliveryFee} />}
       {status === 'khata' && totals.total > 0 && (
         <p className={`flex justify-between gap-3 rounded-control px-3 py-2 text-sm font-medium ${left < 0 ? 'bg-success-50 text-success-700' : 'bg-warning-50 text-warning-800'}`}>
           {/* More than the bill: the rest pays what they already owe, or waits as their advance. */}

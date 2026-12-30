@@ -58,8 +58,8 @@ export default function CustomersPage() {
     <>
       <PageHeader title="Customers" subtitle={`${sourceList.length} saved`}>
         <Can permission="customers:import">
-          <Button as={Link} to="/customers/import" variant="outline" icon={Upload}>
-            Import
+          <Button as={Link} to="/customers/import" variant="outline" icon={Upload} className="max-sm:w-control max-sm:px-0!">
+            <span className="max-sm:sr-only">Import</span>
           </Button>
         </Can>
         <Can permission="customers:manage">

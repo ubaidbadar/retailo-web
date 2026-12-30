@@ -31,20 +31,16 @@ export default function PriceRows({ name, sizeLabel, known, control, register, e
 
   const label = sizeLabel ?? 'Size';
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-3">
       <legend className="sr-only">{label} and price</legend>
-      <div aria-hidden="true" className={`${columns} text-sm font-medium text-ink`}>
-        <span className="truncate">{label}</span>
-        <span>Price (Rs)</span>
-      </div>
       <datalist id={listId}>{known.map((value) => <option key={value} value={value} />)}</datalist>
       {(fields as unknown as { fieldId: string }[]).map((field, index) => {
         const at = (key: string) => ({ ...register(`${name}.${index}.${key}`), error: fieldError(errors, `${name}.${index}.${key}`) });
         const which = several ? ` ${index + 1}` : '';
         return (
           <div key={field.fieldId} className={`${columns} items-start`}>
-            <Input aria-label={`${label}${which}`} dir="auto" list={listId} autoComplete="off" placeholder={several ? '' : 'Optional'} {...at('name')} />
-            <Input aria-label={`Price${which}`} inputMode="decimal" aria-required {...at('price')} />
+            <Input label={`${label}${which}`} dir="auto" list={listId} autoComplete="off" placeholder={several ? '' : 'Optional'} {...at('name')} />
+            <Input label={several ? `Price${which}` : 'Price (Rs)'} inputMode="decimal" required {...at('price')} />
             {several && <IconButton type="button" icon={X} className="w-8!" aria-label={`Remove ${label.toLowerCase()} ${index + 1}`} onClick={() => remove(index)} />}
           </div>
         );

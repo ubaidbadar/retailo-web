@@ -54,8 +54,12 @@ export function stockLines(products: MenuItem[], filters: ProductFilters, search
     });
 }
 
-/** What can be ticked, from the products themselves, and how many lines each has. Each filter leaves the others standing. */
-export function filterOptions(kind: string, products: MenuItem[], filters: ProductFilters, searched?: { product: MenuItem; colour: Colour }[]) {
+/**
+ * What can be ticked, from the products themselves, and how many lines each has. Each filter leaves the others standing.
+ * `whole`: the list shows whole products, so a company with one paint in 14 colours counts as one. A colour or size still
+ * counts colours, as ticking it lists those.
+ */
+export function filterOptions(kind: string, products: MenuItem[], filters: ProductFilters, searched?: { product: MenuItem; colour: Colour }[], whole = false) {
   const counts = new Map<string, { value: string; count: number }>();
   const add = (value: string) => {
     if (!value.trim()) return;
@@ -63,7 +67,8 @@ export function filterOptions(kind: string, products: MenuItem[], filters: Produ
     if (known) known.count++;
     else counts.set(same(value), { value: value.trim(), count: 1 });
   };
-  for (const line of stockLines(products, filters, searched, kind)) {
+  const lines = whole && kind !== 'colour' && kind !== 'size' ? wholeProducts(products.filter((product) => fits(product, filters, kind)), {}) : stockLines(products, filters, searched, kind);
+  for (const line of lines) {
     if (kind === 'company') add(line.product.brand ?? '');
     else if (kind === 'colour') add(line.colour ? groupOf(line.colour) : '');
     else if (kind !== 'size') add(detailOf(line.product, kind));

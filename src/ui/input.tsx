@@ -40,8 +40,10 @@ export default function Input({
           />
         )}
         <input
-          className={`${formInputBaseClasses} py-2 ${Icon ? 'ps-10' : ''} ${rightElement ? 'pe-10' : ''} ${isPicker ? 'cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer' : ''} ${className}`}
+          className={`${formInputBaseClasses} py-2 ${Icon ? 'ps-10' : ''} ${rightElement ? 'pe-10 [&::-webkit-search-cancel-button]:hidden' : ''} ${isPicker ? 'cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer' : ''} ${className}`}
           {...props}
+          // The label rests in the box while it shows its placeholder, so there is always one.
+          placeholder={props.placeholder || (label ? ' ' : undefined)}
           onClick={handleClick}
           aria-invalid={!!error}
           aria-required={required}

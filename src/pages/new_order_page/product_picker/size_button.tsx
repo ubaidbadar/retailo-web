@@ -20,7 +20,7 @@ interface SizeButtonProps {
   onAdd: (item: CartItem) => void;
 }
 
-export const sizeButtonClasses = 'flex min-h-16 min-w-0 cursor-pointer flex-col justify-center rounded-control border px-2.5 py-2 text-start transition-colors border-border bg-sunken hover:bg-hover';
+export const sizeButtonClasses = 'flex min-h-16 w-full min-w-0 cursor-pointer flex-col justify-center rounded-control border px-2.5 py-2 text-start transition-colors border-border bg-sunken hover:bg-hover';
 
 /** One size of a product: its price and what is left after this bill. One sold by length or weight asks how much. */
 export default function SizeButton({ product, colour, size, title, search, qty, onAdd }: SizeButtonProps) {
@@ -38,7 +38,7 @@ export default function SizeButton({ product, colour, size, title, search, qty, 
         <span className="min-w-0 wrap-break-word"><bdi>{name}</bdi></span>
         {qty > 0 && <span className="shrink-0 font-semibold tabular-nums text-primary">× {formatQty(qty)}</span>}
       </span>
-      <span className="wrap-break-word text-sm font-semibold tabular-nums text-ink">{formatRate(size.price)}</span>
+      <span className="text-sm font-semibold whitespace-nowrap tabular-nums text-ink">{formatRate(size.price)}</span>
       {!product.newItem && <span className={`text-xs tabular-nums ${left > 0 ? 'text-muted' : 'text-danger-700'}`}>{left > 0 ? `${formatQty(left, product.unit)} left` : 'None left'}</span>}
     </button>
   );

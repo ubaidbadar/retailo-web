@@ -34,8 +34,8 @@ export default function BillRow({ bill, known, showDay = false }: BillRowProps) 
             </span>
             <span className="hidden text-sm tabular-nums text-muted md:block">{bill.itemCount === 1 ? '1 item' : `${bill.itemCount} items`}</span>
           </span>
-          <span className="flex shrink-0 flex-col items-end gap-1 md:flex-row-reverse md:items-center md:gap-3">
-            <span className={`font-semibold tabular-nums ${cancelled ? 'text-muted line-through' : 'text-ink'}`}>{formatRs(bill.total)}</span>
+          <span className="flex shrink-0 flex-col items-end gap-1 md:w-56 md:flex-row-reverse md:items-center md:gap-3">
+            <span className={`font-semibold tabular-nums md:w-28 md:text-end ${cancelled ? 'text-muted line-through' : 'text-ink'}`}>{formatRs(bill.total)}</span>
             <span className="flex gap-1">
               {bill.pendingSync && <Badge variant="warning">Not sent yet</Badge>}
               {Boolean(bill.returnedTotal) && <Badge variant="info">Returned</Badge>}

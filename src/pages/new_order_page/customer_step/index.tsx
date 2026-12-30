@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react';
+import { UserPlus, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import can from '@shared/can';
@@ -116,11 +116,11 @@ function Main({ setValue, watch, control, picked }: FormComponentProps & { picke
       component={({ open }) => selectedCustomer
         ? <CustomerMatchCard customer={selectedCustomer} onClear={clear} />
         : (
-          <Button type="button" variant="primaryLink" icon={UserPlus} className="text-sm" onClick={() => {
+          <Button type="button" variant="outline" icon={UserRound} className="w-full" onClick={() => {
             setSearch('');
             open();
           }}>
-            Add customer
+            Select customer
           </Button>
         )}
     >

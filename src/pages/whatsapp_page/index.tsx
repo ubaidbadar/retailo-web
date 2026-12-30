@@ -9,6 +9,7 @@ import SkeletonList from '../../components/skeleton_list';
 import useGet from '../../hooks/useGet';
 import useCan from '../../hooks/useCan';
 import api from '../../config/api';
+import formatPhone from '../../utils/format_phone';
 import withParam from '../../utils/with_param';
 import getCache from '../../store/get_cache';
 import Button from '../../ui/button';
@@ -161,8 +162,8 @@ function ConversationPanel({ thread, onSent }: { thread: Conversation; onSent: (
           {(thread.customerName || thread.phone)[0]?.toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-heading text-ink">{thread.customerName || thread.phone}</h2>
-          <p className="text-xs text-muted">{thread.phone} · {thread.count} messages</p>
+          <h2 className="truncate text-heading text-ink">{thread.customerName || formatPhone(thread.phone)}</h2>
+          <p className="text-xs text-muted">{formatPhone(thread.phone)} · {thread.count === 1 ? '1 message' : `${thread.count} messages`}</p>
         </div>
         <Button icon={RefreshCw} variant="outline" size="sm" onClick={() => get()}>Refresh</Button>
       </header>
@@ -227,7 +228,7 @@ export default function WhatsAppPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader title="WhatsApp inbox"
-        subtitle={`${threads.length} conversations · ${unreadCount} unread`} />
+        subtitle={`${threads.length === 1 ? '1 conversation' : `${threads.length} conversations`} · ${unreadCount} unread`} />
       <div className="flex flex-wrap items-center gap-3">
         <WhatsAppLiveStatus />
         <Button variant="outline" icon={RefreshCw} onClick={() => get()}>Refresh</Button>
@@ -295,13 +296,13 @@ export default function WhatsAppPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <strong className={`block flex-1 truncate text-sm ${thread.unread ? 'font-bold text-ink' : 'font-medium text-ink'}`}>
-                        {thread.customerName || thread.phone}
+                        {thread.customerName || formatPhone(thread.phone)}
                       </strong>
                       <time className="shrink-0 text-xs text-muted" dateTime={thread.last?.receivedAt}>
                         {thread.last?.receivedAt && formatTime(thread.last.receivedAt)}
                       </time>
                     </span>
-                    {thread.customerName && <span className="block text-xs text-muted">{thread.phone}</span>}
+                    {thread.customerName && <span className="block text-xs text-muted">{formatPhone(thread.phone)}</span>}
                     <span className="mt-1 flex items-center gap-2">
                       <span className="min-w-0 flex-1 truncate text-xs text-muted">
                         {thread.last?.direction === 'outbound' ? 'You: ' : ''}

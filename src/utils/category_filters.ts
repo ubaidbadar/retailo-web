@@ -15,6 +15,9 @@ export const allFilters = (category?: Pick<MenuCategory, 'filters'>) => category
 /** The ones that are used. */
 export const filtersOf = (category?: Pick<MenuCategory, 'filters'>) => allFilters(category).filter((filter) => filter.on);
 
+/** The ones a list can be narrowed by: a category's, or across the whole store only the company, as sizes of pipes and paints do not mix. */
+export const activeFilters = (category?: Pick<MenuCategory, 'filters'>) => (category ? filtersOf(category) : BUILT_IN.filter((filter) => filter.key === 'company'));
+
 export const isOwn = (key: string) => !BUILT_IN.some((filter) => filter.key === key);
 
 /** What this category calls one of them, or nothing when it does not use it. */

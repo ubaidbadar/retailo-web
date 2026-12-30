@@ -6,8 +6,8 @@ import PAYMENT_LABELS from '../../constants/payment_labels';
 import PAYMENT_METHODS from '../../constants/payment_methods';
 import type Supplier from '../../types/supplier';
 import Button from '../../ui/button';
-import Chips from '../../ui/chips';
 import Input from '../../ui/input';
+import Select from '../../ui/select';
 import amountField from '../../utils/amount_field';
 import fieldError from '../../utils/field_error';
 import formatRs from '../../utils/format_rs';
@@ -37,7 +37,7 @@ export default function PaySupplier({ supplier }: { supplier: Supplier }) {
       fields={({ register, errors }) => (
         <>
           <Input label="Amount (Rs)" inputMode="numeric" required autoFocus {...register('amount')} error={fieldError(errors, 'amount')} />
-          <Chips register={register} name="method" label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} value="cash" wrap showLabel />
+          <Select label="Paid by" options={PAYMENT_METHODS.map((value) => ({ value, label: PAYMENT_LABELS[value] }))} {...register('method')} />
           <Input label="Note (optional)" dir="auto" {...register('note')} error={fieldError(errors, 'note')} />
         </>
       )}

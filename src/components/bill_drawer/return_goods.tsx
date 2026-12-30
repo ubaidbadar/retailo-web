@@ -7,8 +7,8 @@ import PAYMENT_LABELS from '../../constants/payment_labels';
 import PAYMENT_METHODS from '../../constants/payment_methods';
 import type Order from '../../types/order';
 import Button from '../../ui/button';
-import Chips from '../../ui/chips';
 import Input from '../../ui/input';
+import Select from '../../ui/select';
 import Toggle from '../../ui/toggle';
 import billChanged from '../../utils/bill_changed';
 import fieldError from '../../utils/field_error';
@@ -74,7 +74,7 @@ export default function ReturnGoods({ order }: { order: Order }) {
             })}
           </ul>
           <GiveBack order={order} control={control} />
-          <Chips register={register} name="method" label="Give the money back by" options={methods} value={start} wrap showLabel />
+          <Select label="Give the money back by" options={methods} {...register('method')} />
           <Toggle label="Damaged: do not put back in stock" {...register('damaged')} />
           <Input label="Note (optional)" dir="auto" {...register('note')} error={fieldError(errors, 'note')} />
         </>

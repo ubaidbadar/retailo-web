@@ -1,10 +1,9 @@
-import { Plus } from 'lucide-react';
 import FormDrawer from '../../../components/form_drawer';
 import SectionCard from '../../../components/section_card';
 import api from '../../../config/api';
 import useGet from '../../../hooks/useGet';
 import type Role from '../../../types/role';
-import Button from '../../../ui/button';
+import AddButton from '../../../components/add_button';
 import toast from '../../../utils/toast';
 import RoleFields from './role_fields';
 import RoleMatrix from './role_matrix';
@@ -41,7 +40,7 @@ export default function RolesCard() {
                 })
             }
             fields={(form) => <RoleFields {...form} />}
-            component={({ open }) => <Button variant="outline" icon={Plus} onClick={open}>New role</Button>}
+            component={({ open }) => <AddButton variant="outline" onClick={open}>New role</AddButton>}
           />
         }
       >

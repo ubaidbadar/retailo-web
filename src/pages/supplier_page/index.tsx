@@ -16,6 +16,7 @@ import type Purchase from '../../types/purchase';
 import type Supplier from '../../types/supplier';
 import type SupplierEntry from '../../types/supplier_entry';
 import IconButton from '../../ui/icon_button';
+import formatPhone from '../../utils/format_phone';
 import formatDate from '../../utils/format_date';
 import formatRs from '../../utils/format_rs';
 import purchaseChanged from '../../utils/purchase_changed';
@@ -37,7 +38,7 @@ export default function SupplierPage() {
 
   return (
     <>
-      <PageHeader title={supplier.name} subtitle={supplier.phone} backTo="/suppliers" backLabel="Back to suppliers">
+      <PageHeader title={supplier.name} subtitle={supplier.phone && formatPhone(supplier.phone)} backTo="/suppliers" backLabel="Back to suppliers">
         <Can permission="purchases:manage">
           <FormDrawer
             title="Edit supplier"
@@ -50,7 +51,7 @@ export default function SupplierPage() {
           <AddLink to={`/purchases/new?supplier=${id}`}>New purchase</AddLink>
         </Can>
       </PageHeader>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <section className="rounded-card bg-surface p-4 shadow-card sm:p-5">
           <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
             <p>
