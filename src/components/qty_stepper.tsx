@@ -29,20 +29,20 @@ export default function QtyStepper({ itemId, name, qty, unit, onChange }: QtySte
   };
 
   return (
-    <div role="group" aria-label={`How many ${name}`} className="inline-flex min-h-9 items-center rounded-full bg-primary-soft p-0.5 text-primary">
+    <div role="group" aria-label={`How many ${name}`} className="inline-flex min-h-9 items-center pointer-fine:min-h-8 rounded-full bg-primary-soft p-0.5 text-primary">
       <IconButton
         type="button"
         icon={removes ? Trash2 : Minus}
         variant="ghost"
         size="sm"
         aria-label={removes ? `Remove ${name}` : `One less ${name}`}
-        className="size-11 rounded-full text-primary hover:bg-primary/15 sm:size-8"
+        className="size-11 rounded-full text-primary hover:bg-primary/15 sm:size-8 pointer-fine:size-7"
         onClick={() => onChange(itemId, removes ? 0 : roundQty(qty - 1))}
       />
       <input
         aria-label={`Quantity of ${name}`}
         inputMode={allowsDecimals(unit) ? 'decimal' : 'numeric'}
-        className="w-14 rounded-small bg-transparent text-center text-sm font-bold tabular-nums text-ink focus:bg-surface"
+        className="w-14 pointer-fine:w-10 rounded-small bg-transparent text-center text-sm font-bold tabular-nums text-ink focus:bg-surface"
         value={typed ?? formatQty(qty)}
         onFocus={(event) => {
           setTyped(String(qty));
@@ -59,7 +59,7 @@ export default function QtyStepper({ itemId, name, qty, unit, onChange }: QtySte
         variant="ghost"
         size="sm"
         aria-label={`One more ${name}`}
-        className="size-11 rounded-full text-primary hover:bg-primary/15 sm:size-8"
+        className="size-11 rounded-full text-primary hover:bg-primary/15 sm:size-8 pointer-fine:size-7"
         onClick={() => onChange(itemId, roundQty(qty + 1))}
       />
     </div>

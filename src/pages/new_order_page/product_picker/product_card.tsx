@@ -1,6 +1,8 @@
 import productTitle from '@shared/product_title';
+import { allowsDecimals } from '@shared/units';
 import type CartItem from '../../../types/cart_item';
 import type MenuCategory from '../../../types/menu_category';
+import cartItemOf from '../../../utils/cart_item_of';
 import { ownValues } from '../../../utils/category_filters';
 import colourShade from '../../../utils/colour_shade';
 import { hasColours, sizesLabel } from '../../../utils/colours';
@@ -48,7 +50,15 @@ export default function ProductCard({ line: { product, colour, sizes }, category
             </button>
           )} />
         ) : (
-          shown.map((size) => <SizeButton key={size._id} product={product} colour={colour} size={size} title={title} search={search} qty={inBill(size._id)} onAdd={onAdd} />)
+          shown.map((size) => {
+            const button = (onClick: () => void) => <SizeButton key={size._id} product={product} colour={colour} size={size} title={title} qty={inBill(size._id)} onClick={onClick} />;
+            // One sold by length or weight asks how much.
+            return allowsDecimals(product.unit) ? (
+              <SizePicker key={size._id} product={product} colour={colour?.key} sizeId={size._id} search={search} onAdd={onAdd} component={({ open }) => button(open)} />
+            ) : (
+              button(() => onAdd(cartItemOf(product, size)))
+            );
+          })
         )}
         {shown.length < sizes.length && !whichColour && (
           <SizePicker product={product} colour={colour?.key} search={search} onAdd={onAdd} component={({ open }) => (

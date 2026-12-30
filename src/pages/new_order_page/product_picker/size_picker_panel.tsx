@@ -17,7 +17,7 @@ import formatRate from '../../../utils/format_rate';
 import formatRs from '../../../utils/format_rs';
 import packParts from '../../../utils/pack_parts';
 import qtyField from '../../../utils/qty_field';
-import SizeTiles from './size_tiles';
+import SizeButton from './size_button';
 
 interface SizePickerPanelProps extends OverlayProps {
   product: MenuItem;
@@ -127,7 +127,9 @@ export default function SizePickerPanel({ product, colour: searched, sizeId: tap
               </div>
             )}
             {options.length > 1 && (
-              <SizeTiles shade={shade} options={options} picked={picked!._id} onPick={setSizeId} />
+              <div role="group" aria-label="Size" className="grid max-h-72 grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2 overflow-y-auto p-0.5">
+                {options.map((size) => <SizeButton key={size._id} product={product} colour={colour} size={size} title={colour?.name ?? product.name} picked={size._id === picked!._id} onClick={() => setSizeId(size._id)} />)}
+              </div>
             )}
         <div>
           <Input

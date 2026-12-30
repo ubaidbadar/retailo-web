@@ -44,7 +44,7 @@ export default function EditCategories({ menu, onUpdate, iconOnly = false }: Edi
       {categories.length === 0 ? (
         <EmptyState icon={FolderOpen} title="No categories yet" text="Add one for each part of the store, like Pipes, Taps, Paint and Electrical." />
       ) : (
-        <ul className="-mx-5 divide-y divide-border border-y border-border sm:-mx-6">
+        <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface shadow-card">
           {categories.map((category, index) => (
             <CategoryRow
               key={category._id}

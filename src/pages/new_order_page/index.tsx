@@ -61,7 +61,7 @@ function Main({ customer, menu, onClear, ...props }: FormComponentProps & { cust
 
       {xl ? (
         <aside aria-label="Bill" className="fixed inset-y-0 inset-e-0 z-30 flex w-104 flex-col border-s border-border bg-surface">
-          <h2 className="border-b border-border px-5 py-4 text-heading text-ink">Bill</h2>
+          <h2 className="border-b border-border px-5 py-3 text-heading text-ink">Bill</h2>
           <CartPanel {...props} docked taxByPaymentMethod={taxByPaymentMethod} picked={customer} onClear={onClear} />
           <PlaceOrderBar {...props} taxByPaymentMethod={taxByPaymentMethod} />
         </aside>

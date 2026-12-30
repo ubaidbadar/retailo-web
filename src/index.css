@@ -92,7 +92,7 @@
   --radius-card: 0.75rem;    /* cards, panels, list rows */
   --radius-control: 0.5rem;  /* buttons, inputs, chips, menus, toasts */
   /* One height for every control on a row: inputs, selects, buttons, icon buttons, chips, segmented pickers and tabs
-     (h-control, min-h-control, size-control). 44px for fingers; 40px with a mouse on a wide screen (below). */
+     (h-control, min-h-control, size-control). 44px for fingers; 36px with a mouse on a wide screen (below). */
   --spacing-control: 2.75rem;
   --radius-small: 0.375rem;  /* badges, tooltips, compact controls, menu items */
   --radius-chip: 0.25rem;    /* checkboxes, tiny markers */
@@ -330,7 +330,7 @@
 
 /* Wide screens with a mouse: controls are a little smaller; touch screens (phones, tablets) keep 44px. */
 @media (pointer: fine) and (width >= 64rem) {
-  :root { --spacing-control: 2.5rem; }
+  :root { --spacing-control: 2.25rem; }
 }
 
 /* Outside @theme so it is always emitted. */

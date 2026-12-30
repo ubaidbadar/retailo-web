@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useWatch } from 'react-hook-form';
 import useCan from '../../../hooks/useCan';
 import useRestaurantSettings from '../../../hooks/useRestaurantSettings';
@@ -18,10 +19,21 @@ interface CartLinesProps extends FormComponentProps {
 
 /** The lines on the bill. Reads `items` from the form and writes quantity and price changes back. */
 export default function CartLines({ control, setValue, errors, centerEmpty = false, onClear }: CartLinesProps) {
-  const items: CartItem[] = useWatch({ control, name: 'items' }) ?? [];
+  const watched: CartItem[] | undefined = useWatch({ control, name: 'items' });
+  const items = watched ?? [];
   const canDiscount = useCan('orders:discount');
   const canChangePrice = useRestaurantSettings().orderActions?.customPrices !== false && canDiscount;
   const error = fieldError(errors, 'items');
+  const list = useRef<HTMLUListElement>(null);
+  const before = useRef(watched);
+  // On a long bill the product just tapped may be out of sight: bring its line into view.
+  useEffect(() => {
+    const known = before.current;
+    before.current = watched;
+    if (known === watched || !watched) return;
+    const at = watched.findIndex((item) => known?.find((entry) => entry.key === item.key)?.qty !== item.qty);
+    if (at >= 0) list.current?.children[at]?.scrollIntoView?.({ block: 'nearest' });
+  }, [watched]);
 
   if (items.length === 0) {
     return (
@@ -39,7 +51,7 @@ export default function CartLines({ control, setValue, errors, centerEmpty = fal
   return (
     <>
     {error && <p role="alert" className="pt-3 text-sm font-medium text-danger-700">{error}</p>}
-    <ul aria-label="Products on this bill" className="divide-y divide-border">
+    <ul ref={list} aria-label="Products on this bill" className="shrink-0 divide-y divide-border">
       {items.map((line) => (
         <CartLine
           key={line.key}
@@ -58,7 +70,7 @@ export default function CartLines({ control, setValue, errors, centerEmpty = fal
       cancelText="Keep it"
       onConfirm={onClear}
       component={({ open }) => (
-        <Button type="button" variant="ghost" size="sm" icon={Trash2} className="-ms-3 self-start text-muted!" onClick={open}>
+        <Button type="button" variant="ghost" size="sm" icon={Trash2} className="my-2 -ms-3 shrink-0 self-start text-muted!" onClick={open}>
           Clear bill
         </Button>
       )}

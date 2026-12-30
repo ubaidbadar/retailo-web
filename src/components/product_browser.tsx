@@ -63,7 +63,7 @@ export default function ProductBrowser({ search, categories, items, category, on
         </aside>
         <div className="flex min-w-0 flex-col gap-2">
           {/* Stays in reach on a long list. */}
-          <div className="sticky top-0 z-10 -my-2 bg-canvas py-2">{search}</div>
+          <div className="sticky top-0 z-10 -mx-1 -my-2 bg-canvas px-1 py-2">{search}</div>
           {status}
           {children}
         </div>

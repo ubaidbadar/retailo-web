@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import type { Colour } from '../utils/colours';
 import type MenuCategory from '../types/menu_category';
 import type MenuItem from '../types/menu_item';
+import activeRowClasses from '../constants/nav_row_classes';
+import Checkbox from '../ui/checkbox';
 import Swatch from '../ui/swatch';
 import { activeFilters } from '../utils/category_filters';
 import { filterOptions, type ProductFilters } from '../utils/stock_lines';
@@ -35,13 +37,13 @@ export function FilterGroup({ label, action, children }: { label: string; action
   );
 }
 
-const rowClasses = 'relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 py-1 text-sm text-body hover:bg-hover lg:min-h-8 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus';
+const rowClasses = 'relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 py-1 text-sm hover:bg-hover lg:min-h-8 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus';
 const countClasses = 'text-xs tabular-nums text-muted';
 
 /** One out of a list: the picked row is marked like the open page in the settings menu. */
 export function PickList({ name, options, value, onChange }: { name: string; options: { value: string; label: string; count?: number }[]; value: string; onChange: (value: string) => void }) {
   return options.map((option) => (
-    <label key={option.value} className={`${rowClasses} has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary has-checked:before:absolute has-checked:before:inset-y-1.5 has-checked:before:-start-3 has-checked:before:w-1 has-checked:before:rounded-e-pill has-checked:before:bg-primary`}>
+    <label key={option.value} className={`${rowClasses} ${option.value === value ? activeRowClasses : 'text-body'}`}>
       <input type="radio" name={name} className="sr-only" checked={option.value === value} onChange={() => onChange(option.value)} />
       <span className="min-w-0 flex-1"><bdi>{option.label}</bdi></span>
       {option.count !== undefined && <> <span className={countClasses}>{option.count}</span></>}
@@ -66,11 +68,18 @@ function TickList({ options, picked, swatches, onChange }: { swatches: boolean; 
       onChange(next);
     };
     return (
-      <label key={value} className={`${rowClasses} ${on ? 'font-medium text-ink' : ''}`}>
-        <input type="checkbox" checked={on} onChange={toggle} className="size-5 shrink-0 accent-primary outline-hidden lg:size-4" />
-        {swatches && <Swatch name={value} />}
-        <span className="min-w-0 flex-1"><bdi>{value}</bdi></span> <span className={countClasses}>{count}</span>
-      </label>
+      <Checkbox
+        key={value}
+        checked={on}
+        onChange={toggle}
+        className={`${rowClasses} [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1`}
+        label={
+          <span className="flex items-center gap-2.5">
+            {swatches && <Swatch name={value} />}
+            <span className={`min-w-0 flex-1 ${on ? 'font-medium' : ''}`}><bdi>{value}</bdi></span> <span className={countClasses}>{count}</span>
+          </span>
+        }
+      />
     );
   });
 }

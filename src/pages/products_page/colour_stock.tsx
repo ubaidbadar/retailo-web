@@ -1,6 +1,7 @@
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Package } from 'lucide-react';
 import { useState } from 'react';
 import Can from '../../components/can';
+import EmptyState from '../../components/empty_state';
 import type MenuItem from '../../types/menu_item';
 import type MenuSize from '../../types/menu_size';
 import Button from '../../ui/button';
@@ -82,12 +83,11 @@ export default function ColourStock({ product, colour: opened = '', onSaved }: C
       </table>
       {typed && !shown.length && <p className="text-sm text-muted">No colour or code like that.</p>}
       {!typed && !counted && !all && (
-        <div className="flex flex-col items-center gap-3 rounded-card bg-sunken px-4 py-6 text-center">
-          <p className="text-sm text-body">No stock yet for these {colours.length} colours. Count what is on the shelf, or enter a purchase.</p>
+        <EmptyState icon={Package} title="No stock yet" text="Count what is on the shelf, or enter a purchase.">
           <Can permission="menu:stock">
             <CountStock product={product} onSaved={onSaved} component={({ open }) => <Button type="button" icon={ClipboardCheck} onClick={open}>Count stock</Button>} />
           </Can>
-        </div>
+        </EmptyState>
       )}
       {!typed && kept.length < colours.length && (
         <Button type="button" variant="ghost" size="sm" className="self-center" onClick={() => setAll(true)}>Show all {colours.length} colours</Button>

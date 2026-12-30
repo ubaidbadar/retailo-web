@@ -26,6 +26,13 @@ it('goes straight to a typed colour, with the typed size first', () => {
   expect(shown('18 bulb', 'd')).toEqual([['LED bulb', '54']]);
 });
 
+it('finds part of a colour or code, after the products that fit better', () => {
+  expect(shown('ellow', ALL_CATEGORIES)).toEqual([['407 Mango Yellow', '12']]);
+  expect(shown('07', 'c')).toEqual([['407 Mango Yellow', '12']]);
+  // "ed" is in Red and in LED: a word inside a product's name still comes before one inside a colour.
+  expect(shown('ed', ALL_CATEGORIES)).toEqual([['LED bulb', '45'], ['201 Red', '3']]);
+});
+
 it('filters by what the category asks', () => {
   expect(shown('', 'c', { size: ['Large'] })).toEqual([['407 Mango Yellow', '2']]);
   expect(shown('', 'd', { xh: ['B22'], size: ['12 watt'] })).toEqual([['LED bulb', '4']]);

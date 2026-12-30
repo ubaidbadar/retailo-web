@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
 import type NavLinkItem from '../types/nav_link_item';
+import activeRowClasses from '../constants/nav_row_classes';
 import useWhatsAppInboxStatus from '../hooks/useWhatsAppInboxStatus';
 
 interface NavItemProps extends NavLinkItem {
@@ -11,7 +12,7 @@ interface NavItemProps extends NavLinkItem {
 const layouts = {
   row: {
     base: 'relative min-h-10 gap-3 rounded-control px-3 text-sm',
-    active: 'bg-primary-soft font-semibold text-primary before:absolute before:inset-y-2 before:-start-3 before:w-1 before:rounded-e-pill before:bg-primary',
+    active: activeRowClasses,
     idle: 'font-medium text-muted hover:bg-hover hover:text-ink',
   },
   stacked: {

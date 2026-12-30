@@ -8,7 +8,7 @@ import ALL_CATEGORIES from '../../constants/all_categories';
 import useCan from '../../hooks/useCan';
 import type Menu from '../../types/menu';
 import { activeFilters } from '../../utils/category_filters';
-import findProducts, { findColours } from '../../utils/find_products';
+import findProducts, { findColours, inOrder } from '../../utils/find_products';
 import formatQty from '../../utils/format_qty';
 import { stockLines, wholeProducts, type ProductFilters, type StockLine } from '../../utils/stock_lines';
 import startCategory from '../../utils/start_category';
@@ -50,7 +50,12 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
   const found = findProducts({ ...menu, items }, search, category);
   const searched = findColours({ ...menu, items }, search, category);
   const inLines = searched.length > 0 || Boolean(filters.colour || filters.size);
-  const all: StockLine[] = inLines ? stockLines(found, filters, searched) : wholeProducts(found, filters);
+  // Only a typed colour is listed on its own: the products beside it stay whole.
+  const { first, others, last } = inOrder(searched, found);
+  const all: StockLine[] =
+    filters.colour || filters.size
+      ? stockLines([...first, ...others, ...last], filters, searched)
+      : [...stockLines(first, filters, searched), ...wholeProducts(others, filters), ...stockLines(last, filters, searched)];
   const short = show === 'hidden' ? [] : all.filter((line) => stockState(line) !== 'ok');
   const shown = show === 'low' ? short : all;
   const notSold = menu.items.filter((item) => item.hidden && (category === ALL_CATEGORIES || item.categoryId === category)).length;

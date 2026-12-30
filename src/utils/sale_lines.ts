@@ -1,6 +1,6 @@
 import type Menu from '../types/menu';
 import ALL_CATEGORIES from '../constants/all_categories';
-import findProducts, { findColours, sizesByFit } from './find_products';
+import findProducts, { findColours, inOrder, sizesByFit } from './find_products';
 import { stockLines, wholeProducts, type ProductFilters, type StockLine } from './stock_lines';
 
 /**
@@ -10,11 +10,10 @@ import { stockLines, wholeProducts, type ProductFilters, type StockLine } from '
  */
 export default function saleLines(menu: Pick<Menu, 'categories' | 'items'>, search: string, category: string, filters: ProductFilters) {
   const searched = findColours(menu, search, category);
-  const named = new Set(searched.map((entry) => entry.product));
-  const others = findProducts(menu, search, category).filter((product) => !named.has(product));
-  const products = [...named, ...others];
+  const { first, others, last } = inOrder(searched, findProducts(menu, search, category));
+  const products = [...first, ...others, ...last];
   const lines: StockLine[] =
-    category === ALL_CATEGORIES ? [...stockLines([...named], filters, searched), ...wholeProducts(others, filters)] : stockLines(products, filters, searched);
+    category === ALL_CATEGORIES ? [...stockLines(first, filters, searched), ...wholeProducts(others, filters), ...stockLines(last, filters, searched)] : stockLines(products, filters, searched);
   if (!search.trim()) return { products, searched, lines };
   return {
     products,

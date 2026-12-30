@@ -54,8 +54,41 @@ describe('findProducts', () => {
     expect(find('407 large sunrise')).toEqual(['Sunrise 407 Mango Yellow']);
     expect(find('off white')).toEqual(['Sunrise 401 Off White']);
     expect(find('ivory')).toEqual(['Brighto Ivory']);
-    // The product itself, part of a code, or a plain product: nothing to jump to.
-    for (const search of ['', 'emulsion', 'sunrise large', '40', 'elbow 1']) expect(find(search)).toEqual([]);
+    // The product itself, or a plain product: nothing to jump to.
+    for (const search of ['', 'emulsion', 'sunrise large', 'elbow 1']) expect(find(search)).toEqual([]);
     expect(findProducts(shop, 'emulsion', ALL_CATEGORIES)).toHaveLength(1);
+    // Any part of a code or name, the best fit first.
+    expect(find('40')).toEqual(['Sunrise 401 Off White', 'Sunrise 407 Mango Yellow', 'Brighto 407 Sea Green']);
+    expect(find('07')).toEqual(['Sunrise 407 Mango Yellow', 'Brighto 407 Sea Green']);
+    expect(find('ellow')).toEqual(['Sunrise 407 Mango Yellow']);
+    expect(find('hit off')).toEqual(['Sunrise 401 Off White']);
+    expect(find('nrise ango')).toEqual(['Sunrise 407 Mango Yellow']);
+    expect(findColours(shop, 'ellow', ALL_CATEGORIES)[0]!.inside).toBe(true);
+    // Inside the product's own name: the whole product, not only its one colour that has it too. A colour named outright still wins.
+    const sunrise = { ...menu, items: [inColours('Sunrise Textured', 'Diamond', [['429', 'Sunrise Pink'], ['412', 'Red'], ['401', 'White']])] };
+    expect(findColours(sunrise, 'unrise', ALL_CATEGORIES)).toEqual([]);
+    expect(findProducts(sunrise, 'unrise', ALL_CATEGORIES)).toHaveLength(1);
+    expect(findColours(sunrise, 'red', ALL_CATEGORIES).map(({ colour }) => colour.name)).toEqual(['412 Red']);
+  });
+  it('finds a word or code anywhere: in the name, company, category, code and barcode', () => {
+    const valve = product('Heavy DP-2040 Ball valve', [''], { brand: 'Faisal' });
+    valve.sizes[0]!.barcode = '8964000112233';
+    const shop = { ...menu, items: [elbow, paint, valve] };
+    const find = (search: string) => findProducts(shop, search, ALL_CATEGORIES).map((item) => item.name);
+    expect(find('ball')).toEqual(['Heavy DP-2040 Ball valve']);
+    expect(find('alve eav')).toEqual(['Heavy DP-2040 Ball valve']);
+    for (const search of ['dp-2040', '2040', '204', '040', 'aisa', '0011223', '2233']) expect(find(search), search).toEqual(['Heavy DP-2040 Ball valve']);
+    expect(find('righ')).toEqual(['Weather coat']);
+    expect(find('aint')).toEqual(['Weather coat']);
+    expect(find('zzz')).toEqual([]);
+    // Every word has to be there.
+    expect(find('ball zzz')).toEqual([]);
+    // One digit is a size, not a part of every barcode.
+    expect(find('valve 1')).toEqual([]);
+  });
+  it('puts what starts with the words before what only has them inside', () => {
+    const shop = { ...menu, items: [product('Mixer tap', ['']), product('Cap', ['']), product('Tape', ['']), product('Water tap', [''])] };
+    expect(findProducts(shop, 'ap', ALL_CATEGORIES)).toHaveLength(4);
+    expect(findProducts({ ...menu, items: [product('Bracket', ['']), product('Rack', ['']) ] }, 'rack', ALL_CATEGORIES).map((item) => item.name)).toEqual(['Rack', 'Bracket']);
   });
 });
