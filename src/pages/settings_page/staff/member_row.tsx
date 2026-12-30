@@ -24,9 +24,9 @@ export default function MemberRow({ member, roles, roleNames, onSaved, onRemoved
   const canManage = Boolean(workplace?.permissions.includes('staff:manage')) && !isMe && !member.isPrimaryOwner && (!member.isOwner || workplace?.isOwner);
 
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3 ps-5 pe-3 sm:ps-6 sm:pe-4">
+    <li className="flex items-center gap-3 py-3 ps-5 pe-3 sm:ps-6 sm:pe-4">
       <Avatar initials={initialsOf(name)} alt="" />
-      <span className="min-w-0 flex-1 basis-48">
+      <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <bdi className="truncate font-medium text-ink">{name}</bdi>
           {isMe && <Badge variant="neutral">You</Badge>}

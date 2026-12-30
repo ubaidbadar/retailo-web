@@ -1,9 +1,10 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import api from '../../../config/api';
 import FormDrawer from '../../../components/form_drawer';
 import type Device from '../../../types/device';
 import AlertModal from '../../../ui/alert_modal/modal';
 import Badge from '../../../ui/badge';
+import DropdownMenu from '../../../ui/dropdown_menu';
 import IconButton from '../../../ui/icon_button';
 import formatAgo from '../../../utils/format_ago';
 import toast from '../../../utils/toast';
@@ -30,7 +31,6 @@ export default function DeviceRow({ device, onSaved, onRemoved }: DeviceRowProps
           {device.lastSeenAt && ` · used ${formatAgo(device.lastSeenAt).toLowerCase()}`}
         </span>
       </span>
-      <span className="flex shrink-0">
         <FormDrawer
           title={`Edit ${device.name}`}
           schema={deviceSchema}
@@ -44,23 +44,31 @@ export default function DeviceRow({ device, onSaved, onRemoved }: DeviceRowProps
               })
           }
           fields={(form) => <DeviceFields {...form} />}
-          component={({ open }) => <IconButton icon={Pencil} aria-label={`Edit ${device.name}`} onClick={open} />}
+          component={({ open: edit }) => (
+            <AlertModal
+              title={`Remove ${device.name}?`}
+              description="Whoever is working on it is locked out at once, and it can't be unlocked again. Register it again to use it."
+              confirmText="Remove"
+              onConfirm={() =>
+                api
+                  .delete(`/devices/${device._id}`)
+                  .then(() => {
+                    onRemoved(device._id);
+                    toast.success(`${device.name} removed`);
+                  }).catch((err) => toast.error(getAxiosMessage(err)))
+              }
+              component={({ open: remove }) => (
+                <DropdownMenu
+                  trigger={<IconButton icon={MoreVertical} aria-label={`More for ${device.name}`} aria-haspopup="menu" />}
+                  items={[
+                    { label: 'Edit', icon: Pencil, onClick: edit },
+                    { label: 'Remove', icon: Trash2, danger: true, onClick: remove },
+                  ]}
+                />
+              )}
+            />
+          )}
         />
-        <AlertModal
-          title={`Remove ${device.name}?`}
-          description="Whoever is working on it is locked out at once, and it can't be unlocked again. Register it again to use it."
-          confirmText="Remove"
-          onConfirm={() =>
-            api
-              .delete(`/devices/${device._id}`)
-              .then(() => {
-                onRemoved(device._id);
-                toast.success(`${device.name} removed`);
-              }).catch((err) => toast.error(getAxiosMessage(err)))
-          }
-          component={({ open }) => <IconButton icon={Trash2} className="hover:bg-danger-50 hover:text-danger-700" aria-label={`Remove ${device.name}`} onClick={open} />}
-        />
-      </span>
     </li>
   );
 }

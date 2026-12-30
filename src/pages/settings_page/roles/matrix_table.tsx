@@ -16,7 +16,9 @@ interface MatrixTableProps {
 const GROUPS = [...new Set(PERMISSION_CATALOG.map((entry) => entry.group))];
 
 /** Rows: permissions by group. Columns: roles. Scrolls sideways on a phone, the permission names stay readable. */
-export default function MatrixTable({ form, roles, onRoleSaved, onRoleDeleted }: MatrixTableProps) {
+export default function MatrixTable({ form, roles: all, onRoleSaved, onRoleDeleted }: MatrixTableProps) {
+  // The owner may do everything, always: a column of ticks nobody can change says nothing.
+  const roles = all.filter((role) => role.key !== 'owner');
   return (
     <>
       <div className="overflow-x-auto">

@@ -1,8 +1,9 @@
-import { RotateCw, X } from 'lucide-react';
+import { MoreVertical, RotateCw, X } from 'lucide-react';
 import api from '../../../config/api';
 import type Invitation from '../../../types/invitation';
 import AlertModal from '../../../ui/alert_modal/modal';
 import Badge from '../../../ui/badge';
+import DropdownMenu from '../../../ui/dropdown_menu';
 import IconButton from '../../../ui/icon_button';
 import formatDate from '../../../utils/format_date';
 import formatPhone from '../../../utils/format_phone';
@@ -38,9 +39,9 @@ export default function InvitationRow({ invitation, onChanged }: InvitationRowPr
     }).catch((err) => toast.error(getAxiosMessage(err)));
 
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3 ps-5 pe-3 sm:ps-6 sm:pe-4">
-      <span className="min-w-0 flex-1 basis-48">
-        <span className="flex flex-wrap items-center gap-1.5">
+    <li className="flex items-center gap-3 py-3 ps-5 pe-3 sm:ps-6 sm:pe-4">
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
           <bdi className="truncate font-medium text-ink">{who}</bdi>
           {pending && invitation.expired && <Badge variant="warning">Expired</Badge>}
           {invitation.status === 'revoked' && <Badge variant="neutral">Cancelled</Badge>}
@@ -52,17 +53,22 @@ export default function InvitationRow({ invitation, onChanged }: InvitationRowPr
         </span>
       </span>
       {pending && canInvite && (
-        <span className="flex shrink-0">
-          <IconButton icon={RotateCw} aria-label={`Send ${who} a new link`} onClick={() => void resend()} />
-          <AlertModal
-            title={`Cancel ${who}'s invitation?`}
-            description="The link stops working. You can invite them again later."
-            confirmText="Cancel invitation"
-            cancelText="Keep it"
-            onConfirm={cancel}
-            component={({ open }) => <IconButton icon={X} className="hover:bg-danger-50 hover:text-danger-700" aria-label={`Cancel ${who}'s invitation`} onClick={open} />}
-          />
-        </span>
+        <AlertModal
+          title={`Cancel ${who}'s invitation?`}
+          description="The link stops working. You can invite them again later."
+          confirmText="Cancel invitation"
+          cancelText="Keep it"
+          onConfirm={cancel}
+          component={({ open }) => (
+            <DropdownMenu
+              trigger={<IconButton icon={MoreVertical} aria-label={`More for ${who}`} aria-haspopup="menu" />}
+              items={[
+                { label: 'Send a new link', icon: RotateCw, onClick: () => void resend() },
+                { label: 'Cancel invitation', icon: X, danger: true, onClick: open },
+              ]}
+            />
+          )}
+        />
       )}
     </li>
   );

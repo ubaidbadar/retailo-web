@@ -15,7 +15,7 @@ export default function OrdersTab({ customerId }: OrdersTabProps) {
   if (loading) return <SkeletonList rows={4} />;
   if (orders.length === 0) return <EmptyState icon={ClipboardList} title="No bills yet" text="Bills for this customer will show here." />;
   return (
-    <ul aria-label="Bills" className="flex flex-col gap-2">
+    <ul aria-label="Bills" className="divide-y divide-border overflow-hidden rounded-card bg-surface shadow-card">
       {orders.map((order) => (
         <li key={order._id}>
           <BillRow bill={{ ...order, itemCount: order.items.length }} known={order} showDay />

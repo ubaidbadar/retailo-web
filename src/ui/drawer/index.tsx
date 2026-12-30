@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type OverlayFooter from '../../types/overlay_footer';
 import type OverlayProps from '../../types/overlay_props';
 import DialogFooter from '../dialog_footer';
 import DialogHeader from '../dialog_header';
+import { DrawerActionsSlot } from '../drawer_actions';
 import OverlayPanel from '../overlay_panel';
 
 const widthClasses = {
@@ -23,6 +24,7 @@ interface DrawerProps extends OverlayProps {
 
 export default function Drawer({ state, close, title, children, footer, width = 'md' }: DrawerProps) {
   const titleId = useId();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
     <OverlayPanel
@@ -35,8 +37,10 @@ export default function Drawer({ state, close, title, children, footer, width = 
       // landscape notch off the sides.
       className={`flex h-dvh w-full ${widthClasses[width]} flex-col bg-surface pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-lg`}
     >
-      <DialogHeader title={title} titleId={titleId} closeLabel="Close drawer" close={close} />
-      <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain p-5 sm:p-6">{children}</div>
+      <DialogHeader title={title} titleId={titleId} closeLabel="Close drawer" close={close} actionsRef={setSlot} />
+      <DrawerActionsSlot value={slot}>
+        <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain p-5 sm:p-6">{children}</div>
+      </DrawerActionsSlot>
       {footer && <DialogFooter>{typeof footer === 'function' ? footer(close) : footer}</DialogFooter>}
     </OverlayPanel>
   );

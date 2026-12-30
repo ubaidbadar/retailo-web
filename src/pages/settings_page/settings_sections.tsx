@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import AccountTab from './account/account_tab';
 import AppearanceTab from './appearance/appearance_tab';
 import ActivityCard from './activity/activity_card';
-import DevicesTab from './devices/devices_tab';
+import DevicesCard from './devices/devices_card';
 import PrintersTab from './printers/printers_tab';
 import RestaurantTab from './restaurant_tab';
 import RolesCard from './roles/roles_card';
@@ -31,7 +31,7 @@ const SETTINGS_SECTIONS: SettingsSectionItem[] = [
   { value: 'tax', label: 'Tax', icon: Percent, group: 'Store', content: <SettingsSection section="tax" />, permission: 'settings:manage' },
   { value: 'staff', label: 'Staff', icon: Users, group: 'Team', content: <StaffTab />, permission: 'staff:view' },
   { value: 'roles', label: 'Roles', icon: ShieldCheck, group: 'Team', content: <RolesCard />, permission: 'roles:manage' },
-  { value: 'devices', label: 'Shared counters', icon: MonitorSmartphone, group: 'Devices', content: <DevicesTab />, permission: 'devices:manage' },
+  { value: 'devices', label: 'Shared counters', icon: MonitorSmartphone, group: 'Devices', content: <DevicesCard />, permission: 'devices:manage' },
   { value: 'whatsapp', label: 'WhatsApp connection', icon: MessageCircle, group: 'Devices', content: <WhatsAppTab />, permission: 'devices:manage' },
   { value: 'printers', label: 'Printing', icon: Printer, group: 'Devices', content: <PrintersTab />, permission: 'devices:manage' },
   { value: 'activity', label: 'Activity', icon: History, group: 'Records', content: <ActivityCard />, permission: 'audit:view' },

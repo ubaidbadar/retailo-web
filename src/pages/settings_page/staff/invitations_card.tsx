@@ -23,8 +23,9 @@ export default function InvitationsCard({ roles }: { roles: Role[] }) {
   return (
     <SectionCard
       title="Invitations"
-      description="Invite people to join with their own account. A link works for 7 days."
+      description="An invitation link works for 7 days."
       flush
+      compactHeader
       action={
         <Can permission="staff:invite">
         <FormDrawer
@@ -43,7 +44,7 @@ export default function InvitationsCard({ roles }: { roles: Role[] }) {
               })
           }
           fields={(form) => <InviteFields {...form} roles={roles} />}
-          component={({ open }) => <Button variant="outline" icon={UserPlus} onClick={open}>Invite</Button>}
+          component={({ open }) => <Button variant="outline" className="shrink-0" icon={UserPlus} onClick={open}>Invite</Button>}
         />
         </Can>
       }

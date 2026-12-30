@@ -22,7 +22,7 @@ export default function RolesCard() {
       <SectionCard
         title="Roles"
         hideTitleOnMobile
-        description="Tick what each role may do. People can have several roles; what they may do adds up. Press Save changes to apply them."
+        description="Tick what each role may do. The owner can do everything."
         flush
         wide
         action={

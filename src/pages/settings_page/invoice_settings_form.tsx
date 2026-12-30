@@ -53,6 +53,7 @@ function InvoiceSettingsContent({ props, settings, options }: InvoiceSettingsCon
         </div>
       }
       description="Choose what appears on receipts. The store name, logo and address are on the Store page."
+      stickyFooter
       footer={
         <>
           <Button type="button" variant="secondary" icon={Printer} disabled={printing} aria-busy={printing} onClick={printSample}>

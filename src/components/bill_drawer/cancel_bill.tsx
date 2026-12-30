@@ -1,8 +1,7 @@
-import { X } from 'lucide-react';
 import api from '../../config/api';
 import CANCEL_REASON_LABELS from '../../constants/cancel_reason_labels';
 import type Order from '../../types/order';
-import Button from '../../ui/button';
+import type OverlayTrigger from '../../types/overlay_trigger';
 import Chips from '../../ui/chips';
 import FieldError from '../../ui/field_error';
 import Textarea from '../../ui/textarea';
@@ -14,7 +13,7 @@ import cancelSchema from './cancel_schema';
 const REASONS = Object.entries(CANCEL_REASON_LABELS).map(([value, label]) => ({ value, label }));
 
 /** Undoes a bill made by mistake today: the goods go back on the shelf and the khata is corrected. */
-export default function CancelBill({ order }: { order: Order }) {
+export default function CancelBill({ order, component }: { order: Order; component: OverlayTrigger }) {
   return (
     <FormDrawer
       title={`Cancel bill #${order.dailyToken}?`}
@@ -37,11 +36,7 @@ export default function CancelBill({ order }: { order: Order }) {
           <Textarea label="Note" placeholder="Anything worth remembering" maxLength={200} className="min-h-20" {...register('note')} error={errors.note?.message as string | undefined} />
         </>
       )}
-      component={({ open }) => (
-        <Button type="button" variant="danger" icon={X} onClick={open}>
-          Cancel bill
-        </Button>
-      )}
+      component={component}
     />
   );
 }

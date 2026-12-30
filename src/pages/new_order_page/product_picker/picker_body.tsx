@@ -11,14 +11,15 @@ import addToCart from '../../../utils/add_to_cart';
 import cartItemOf from '../../../utils/cart_item_of';
 import { findBarcode } from '../../../utils/find_products';
 import saleLines from '../../../utils/sale_lines';
+import startCategory from '../../../utils/start_category';
 import type { ProductFilters } from '../../../utils/stock_lines';
 import toast from '../../../utils/toast';
 import ProductGrid from './product_grid';
 
 /** Search, scan, categories and their filters are not fields of the bill: they stay local, so filtering re-renders this part only. */
 export default function PickerBody({ menu, ...props }: FormComponentProps & { menu: Menu }) {
-  const [filter, setFilter] = useState<{ search: string; category: string; filters: ProductFilters }>({ search: '', category: ALL_CATEGORIES, filters: {} });
-  const { search, category, filters } = filter;
+  const [filter, setFilter] = useState<{ search: string; category?: string; filters: ProductFilters }>({ search: '', filters: {} });
+  const { search, category = startCategory(menu), filters } = filter;
   const { products, searched, lines } = saleLines(menu, search, category, filters);
   const items: CartItem[] = useWatch({ control: props.control, name: 'items' }) ?? [];
   // Added to the bill as it is this instant: a scan may have just put back a price it had typed over.

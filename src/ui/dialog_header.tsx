@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import type { Ref } from 'react';
 import IconButton from './icon_button';
 
 interface DialogHeaderProps {
@@ -7,9 +8,11 @@ interface DialogHeaderProps {
   titleId?: string;
   closeLabel: string;
   close: () => void;
+  /** Holds what `DrawerActions` puts beside the close button. */
+  actionsRef?: Ref<HTMLDivElement>;
 }
 
-export default function DialogHeader({ title, titleId, closeLabel, close }: DialogHeaderProps) {
+export default function DialogHeader({ title, titleId, closeLabel, close, actionsRef }: DialogHeaderProps) {
   return (
     <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface py-3 ps-5 pe-3 sm:ps-6">
       {title && (
@@ -17,7 +20,10 @@ export default function DialogHeader({ title, titleId, closeLabel, close }: Dial
           {title}
         </h2>
       )}
-      <IconButton icon={X} onClick={close} aria-label={closeLabel} className="ms-auto" />
+      <div className="ms-auto flex shrink-0 items-center gap-1">
+        {actionsRef && <div ref={actionsRef} className="contents" />}
+        <IconButton icon={X} onClick={close} aria-label={closeLabel} />
+      </div>
     </div>
   );
 }

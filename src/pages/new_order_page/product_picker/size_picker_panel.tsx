@@ -3,20 +3,21 @@ import lineTotal from '@shared/quantity';
 import UNITS, { allowsDecimals } from '@shared/units';
 import type CartItem from '../../../types/cart_item';
 import type MenuItem from '../../../types/menu_item';
-import type MenuSize from '../../../types/menu_size';
 import type OverlayProps from '../../../types/overlay_props';
 import Button from '../../../ui/button';
-import Chips from '../../../ui/chips';
 import Input from '../../../ui/input';
+import Swatch from '../../../ui/swatch';
 import Modal from '../../../ui/modal';
+import colourShade from '../../../utils/colour_shade';
 import cartItemOf from '../../../utils/cart_item_of';
 import { coloursOf, hasColours } from '../../../utils/colours';
 import { bestSize } from '../../../utils/find_products';
 import formatQty from '../../../utils/format_qty';
 import formatRate from '../../../utils/format_rate';
 import formatRs from '../../../utils/format_rs';
-import priceRange from '../../../utils/price_range';
+import packParts from '../../../utils/pack_parts';
 import qtyField from '../../../utils/qty_field';
+import SizeTiles from './size_tiles';
 
 interface SizePickerPanelProps extends OverlayProps {
   product: MenuItem;
@@ -38,20 +39,22 @@ export default function SizePickerPanel({ product, colour: searched, sizeId: tap
   const colours = inColours ? coloursOf(product) : [];
   const first = product.sizes.find((entry) => entry._id === tapped) ?? bestSize(product, search);
   const [colourKey, setColourKey] = useState(searched ?? '');
-  const [pack, setPack] = useState(first.pack ?? '');
   const [filter, setFilter] = useState('');
-  /** A long list is out of the way once a colour is picked. */
-  const [choosing, setChoosing] = useState(!searched);
+  /** First the colour, alone; then its size and how many. */
+  const [choosing, setChoosing] = useState(inColours && !searched);
   const colour = colours.find((entry) => entry.key === colourKey);
-  const packs = [...new Set((colour?.sizes ?? product.sizes).map((entry) => entry.pack ?? ''))];
-  const inPack = (entry: MenuSize) => (entry.pack ?? '') === pack;
+  const shade = colour && colourShade(colour.name);
+  const options = inColours ? (colour?.sizes ?? []) : product.sizes;
   const [sizeId, setSizeId] = useState(first._id);
   const [typed, setTyped] = useState('1');
-  const picked = inColours ? (colour?.sizes.find(inPack) ?? colour?.sizes[0]) : (product.sizes.find((entry) => entry._id === sizeId) ?? product.sizes[0]);
+  const picked = options.find((entry) => entry._id === sizeId) ?? options[0];
   const long = colours.length > LONG;
-  const folded = long && !choosing && colour;
-  const shown = folded ? [colour] : colours.filter((entry) => entry.key === colourKey || entry.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  const shown = colours.filter((entry) => entry.name.toLowerCase().includes(filter.trim().toLowerCase()));
   const pick = (key: string) => {
+    // Another colour keeps the size that was picked.
+    const pack = product.sizes.find((entry) => entry._id === sizeId)?.pack;
+    const sizes = colours.find((entry) => entry.key === key)!.sizes;
+    setSizeId((sizes.find((entry) => entry.pack === pack) ?? sizes[0]!)._id);
     setColourKey(key);
     setChoosing(false);
     setFilter('');
@@ -79,10 +82,9 @@ export default function SizePickerPanel({ product, colour: searched, sizeId: tap
           add();
         }}
       >
-        {inColours && (
-          <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold text-ink">Colour or code</h3>
-            {long && !folded && (
+        {choosing && inColours ? (
+          <>
+            {long && (
               <Input
                 type="search"
                 aria-label="Search colours"
@@ -95,48 +97,55 @@ export default function SizePickerPanel({ product, colour: searched, sizeId: tap
                   // Enter picks the only one left, or the exact code.
                   event.preventDefault();
                   const typed = filter.trim().toLowerCase();
-                  const fits = colours.filter((entry) => entry.name.toLowerCase().includes(typed));
-                  const found = colours.find((entry) => typed && entry.code.toLowerCase() === typed) ?? (fits.length === 1 ? fits[0] : undefined);
+                  const found = colours.find((entry) => typed && entry.code.toLowerCase() === typed) ?? (shown.length === 1 ? shown[0] : undefined);
                   if (found) pick(found.key);
                 }}
               />
             )}
-            <div className="flex max-h-44 flex-wrap items-center gap-2 overflow-y-auto p-0.5">
-              <Chips name="colour" label="Colour or code" wrap options={shown.map((entry) => ({ value: entry.key, label: entry.name }))} value={colourKey} onChange={pick} />
-              {folded && <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>Change</Button>}
-              {!shown.length && <p className="text-sm text-muted">No colour or code like that.</p>}
-            </div>
-          </section>
-        )}
-        {inColours && packs.length > 1 && (
-          <section>
-            <h3 className="mb-1 text-sm font-semibold text-ink">Size</h3>
-            <Chips name="pack" label="Size" wrap options={packs.map((name) => ({ value: name, label: `${name} · ${priceRange((colour?.sizes ?? product.sizes).filter((entry) => (entry.pack ?? '') === name))}` }))} value={pack} onChange={setPack} />
-          </section>
-        )}
-        {!inColours && picked && product.sizes.length > 1 && (
-          <section>
-            <h3 className="mb-1 text-sm font-semibold text-ink">Size or colour</h3>
-            <Chips name="size" label="Size or colour" wrap options={product.sizes.map((entry) => ({ value: entry._id, label: `${entry.name} · ${formatRate(entry.price)}` }))} value={picked._id} onChange={setSizeId} />
-          </section>
-        )}
+            {/* As high as a full list from the start, so the window does not jump while typing. */}
+            <ul aria-label="Colours" className={`-mx-5 divide-y divide-border overflow-y-auto sm:-mx-6 ${long ? 'h-[55dvh] border-t border-border sm:h-96' : '-mt-5'}`}>
+              {shown.map((entry) => {
+                const stock = entry.sizes.filter((size) => size.stock > 0).map((size) => [size.pack && packParts(size.pack).name, formatQty(size.stock)].filter(Boolean).join(' ')).join(' · ');
+                return (
+                  <li key={entry.key}>
+                    <button type="button" onClick={() => pick(entry.key)} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-5 py-2 text-start -outline-offset-2 hover:bg-sunken sm:px-6">
+                      <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-ink"><Swatch name={entry.name} className="size-6" /><bdi className="truncate">{entry.name}</bdi></span>
+                      <span className="shrink-0 text-xs tabular-nums text-muted">{stock}</span>
+                    </button>
+                  </li>
+                );
+              })}
+              {!shown.length && <li className="px-5 py-4 text-sm text-muted sm:px-6">No colour or code like that.</li>}
+            </ul>
+          </>
+        ) : (
+          <>
+            {colour && (
+              <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-sunken py-1.5 ps-3 pe-1.5 text-ink" style={shade}>
+                <span className="min-w-0 truncate font-semibold"><bdi>{colour.name}</bdi></span>
+                {colours.length > 1 && <Button type="button" variant="ghost" size="sm" className="text-inherit! underline hover:bg-ink/10!" onClick={() => setChoosing(true)}>Change</Button>}
+              </div>
+            )}
+            {options.length > 1 && (
+              <SizeTiles shade={shade} options={options} picked={picked!._id} onPick={setSizeId} />
+            )}
         <div>
           <Input
             label={parts ? `How much (${unit})` : 'How many'}
             inputMode={parts ? 'decimal' : 'numeric'}
-            autoFocus={!inColours || Boolean(searched) || !long}
+            autoFocus
             value={typed}
             onFocus={(event) => event.target.select()}
             onChange={(event) => setTyped(event.target.value)}
             error={typed && !parsed.success ? 'Enter a number' : !whole ? 'This is sold whole' : undefined}
           />
-          <p className="mt-1.5 text-sm text-muted">
-            {picked ? `${formatRate(picked.price)} for one ${unit}${product.newItem ? '' : ` · ${formatQty(picked.stock, product.unit)} in stock`}` : 'Pick a colour to see its price and stock.'}
-          </p>
+          {options.length === 1 && picked && !product.newItem && <p className="mt-1.5 text-sm text-muted">{formatRate(picked.price)} for one {unit} · {formatQty(picked.stock, product.unit)} in stock</p>}
         </div>
         <Button type="submit" size="lg" disabled={!picked || !qty || !whole}>
-          {picked ? `Add · ${formatRs(lineTotal({ price: picked.price, qty }))}` : 'Pick a colour'}
+          Add{picked && ` · ${formatRs(lineTotal({ price: picked.price, qty }))}`}
         </Button>
+          </>
+        )}
       </form>
     </Modal>
   );

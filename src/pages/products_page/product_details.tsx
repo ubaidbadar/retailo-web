@@ -1,25 +1,13 @@
-import { Pencil, Trash2 } from 'lucide-react';
-import Can from '../../components/can';
-import FormDrawer from '../../components/form_drawer';
-import api from '../../config/api';
 import useCan from '../../hooks/useCan';
 import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
-import AlertModal from '../../ui/alert_modal/modal';
-import Button from '../../ui/button';
 import { filtersOf, isOwn, labelOf } from '../../utils/category_filters';
-import { hasColours } from '../../utils/colours';
+import { hasColours, sizesLabel } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import formatRate from '../../utils/format_rate';
-import getAxiosMessage from '../../utils/get_axios_message';
 import { sizeState } from '../../utils/stock_state';
-import toast from '../../utils/toast';
 import ColourStock from './colour_stock';
-import CountStock from './count_stock';
-import ProductFields from './product_fields';
-import productFormValues from './product_form_values';
-import productSchema from './product_schema';
-import StockHistory from './stock_history';
+import ProductMenu from './product_menu';
 
 interface ProductDetailsProps {
   product: MenuItem;
@@ -32,7 +20,7 @@ interface ProductDetailsProps {
 
 const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-ink' };
 
-/** One product: its sizes with price, cost and stock, what can be done with it, and its stock history. */
+/** One product: its sizes with price, cost and stock. What can be done with it is in the ⋮ menu. */
 export default function ProductDetails({ product, colour, categories, onSaved, onDeleted }: ProductDetailsProps) {
   const canCost = useCan('menu:cost');
   // Costs come from purchases: until the first one there is nothing to show.
@@ -41,36 +29,14 @@ export default function ProductDetails({ product, colour, categories, onSaved, o
   const own = filtersOf(category).filter((filter) => isOwn(filter.key));
   // Plain sizes may hold a colour too, unless the category has its own word for them.
   const sizeLabel = labelOf(category, 'size');
-  const remove = () =>
-    api
-      .delete<{ hidden: boolean }>(`/menu/items/${product._id}`)
-      .then(({ data }) => {
-        if (data.hidden) onSaved({ ...product, hidden: true });
-        else onDeleted(product._id);
-        toast.success(data.hidden ? `${product.name} is taken off sale. Its history is kept.` : `${product.name} deleted`);
-      })
-      .catch((err) => toast.error(getAxiosMessage(err)));
+  const about = [product.brand, category?.name, hasColours(product) && sizesLabel(product), ...own.flatMap(({ key, label }) => product.details?.filter((entry) => entry.key === key).map((entry) => `${label}: ${entry.value}`) ?? [])].filter(Boolean).join(' · ');
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="-mt-2 text-sm text-muted">{[product.brand, category?.name, ...own.flatMap(({ key, label }) => product.details?.filter((entry) => entry.key === key).map((entry) => `${label}: ${entry.value}`) ?? [])].filter(Boolean).join(' · ')}</p>
-      <div className="grid auto-cols-fr grid-flow-col gap-2">
-        <Can permission="menu:update">
-          <FormDrawer
-            title="Edit product"
-            schema={productSchema}
-            defaultValues={productFormValues(product)}
-            onSave={(values) => api.patch<MenuItem>(`/menu/items/${product._id}`, values).then((res) => onSaved(res.data))}
-            fields={(form) => <ProductFields categories={categories} {...form} />}
-            component={({ open }) => <Button icon={Pencil} onClick={open}>Edit</Button>}
-          />
-        </Can>
-        <Can permission="menu:stock">
-          <CountStock product={product} onSaved={onSaved} />
-        </Can>
-      </div>
+    <div className="flex flex-col gap-4">
+      <ProductMenu product={product} categories={categories} onSaved={onSaved} onDeleted={onDeleted} />
+      {about && <p className="-mt-2 text-sm text-muted">{about}</p>}
 
-      {hasColours(product) ? <ColourStock product={product} colour={colour} /> : <table className="w-full text-sm">
+      {hasColours(product) ? <ColourStock product={product} colour={colour} onSaved={onSaved} /> : <table className="w-full text-sm">
         <thead className="text-xs text-muted">
           <tr className="border-b border-border">
             <th scope="col" className="py-2 text-start font-medium">{sizeLabel && sizeLabel !== 'Size' ? sizeLabel : 'Size or colour'}</th>
@@ -93,25 +59,6 @@ export default function ProductDetails({ product, colour, categories, onSaved, o
           ))}
         </tbody>
       </table>}
-
-      <section>
-        <h3 className="mb-1 text-heading text-ink">Stock history</h3>
-        {/* Asked again after a count or an edit. */}
-        <StockHistory key={product.sizes.map((size) => size.stock).join()} product={product} />
-      </section>
-
-      {!product.hidden && (
-        <Can permission="menu:update">
-          <AlertModal
-            title={`Delete ${product.name}?`}
-            description="It can no longer be sold. If it was ever sold or bought, its bills and stock history are kept."
-            confirmText="Delete product"
-            cancelText="Keep it"
-            onConfirm={remove}
-            component={({ open }) => <Button variant="danger" icon={Trash2} className="self-start" onClick={open}>Delete</Button>}
-          />
-        </Can>
-      )}
     </div>
   );
 }

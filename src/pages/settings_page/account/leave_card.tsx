@@ -1,4 +1,3 @@
-import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import SectionCard from '../../../components/section_card';
 import api from '../../../config/api';
@@ -27,19 +26,20 @@ export default function LeaveCard() {
       .catch((err) => toast.error(getAxiosMessage(err)));
 
   return (
-    <SectionCard title={`Leave ${name}`} description="You stop being part of its team here. Your account stays, but it opens nothing.">
-      <AlertModal
-        title={`Leave ${name}?`}
-        description="You lose access to its bills, customers and settings at once. To come back, someone there has to invite you again."
-        confirmText="Leave store"
-        cancelText="Stay"
-        onConfirm={leave}
-        component={({ open }) => (
-          <Button variant="danger" icon={LogOut} onClick={open}>
-            Leave store
-          </Button>
-        )}
-      />
-    </SectionCard>
+    <SectionCard
+      title={`Leave ${name}`}
+      description="You stop being part of its team. Your account stays."
+      compactHeader
+      action={
+        <AlertModal
+          title={`Leave ${name}?`}
+          description="You lose access to its bills, customers and settings at once. To come back, someone there has to invite you again."
+          confirmText="Leave store"
+          cancelText="Stay"
+          onConfirm={leave}
+          component={({ open }) => <Button variant="danger" className="shrink-0" onClick={open}>Leave</Button>}
+        />
+      }
+    />
   );
 }

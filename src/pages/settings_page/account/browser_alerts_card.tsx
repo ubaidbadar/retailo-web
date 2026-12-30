@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff } from 'lucide-react';
 import SectionCard from '../../../components/section_card';
 import api from '../../../config/api';
 import useOrderAlertStore from '../../../store/order_alert_store';
@@ -50,17 +49,16 @@ export default function BrowserAlertsCard() {
     <SectionCard
       title="Alerts in this browser"
       description={state.on ? 'This browser tells you about new WhatsApp messages, even when the app is closed.' : 'Get an alert for new WhatsApp messages, even when the app is closed.'}
-      footer={
+      compactHeader
+      action={
         state.on ? (
-          <Button variant="outline" icon={BellOff} disabled={state.saving} onClick={() => void turnOff()}>Turn off alerts</Button>
+          <Button variant="outline" className="shrink-0" disabled={state.saving} onClick={() => void turnOff()}>Turn off</Button>
         ) : (
-          <Button variant="primary" icon={Bell} disabled={state.saving} onClick={turnOn}>Turn on alerts</Button>
+          <Button variant="outline" className="shrink-0" disabled={state.saving} onClick={turnOn}>Turn on</Button>
         )
       }
     >
-      <div className="flex flex-col gap-2">
-        <Toggle label="Chime for new messages" checked={!muted} onChange={(event) => useOrderAlertStore.getState().setMuted(!event.target.checked)} />
-      </div>
+      <Toggle label="Chime for new messages" checked={!muted} onChange={(event) => useOrderAlertStore.getState().setMuted(!event.target.checked)} />
     </SectionCard>
   );
 }

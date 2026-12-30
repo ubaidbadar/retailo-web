@@ -1,6 +1,9 @@
+import { Receipt } from 'lucide-react';
 import ORDER_TYPE_LABELS from '../constants/order_type_labels';
 import { paymentText } from '../utils/payment_breakdown';
 import PAYMENT_LABELS from '../constants/payment_labels';
+import Button from '../ui/button';
+import printSlip from '../utils/print_slip';
 import WhatsAppLink from './whatsapp_link';
 import type Order from '../types/order';
 import formatDate from '../utils/format_date';
@@ -81,7 +84,10 @@ export default function OrderDetails({ order }: OrderDetailsProps) {
       </p>
       <p className="rounded-control bg-sunken px-3 py-2 text-sm text-body">{[paidText(order), order.khataPaid && `Also paid on khata ${formatRs(order.khataPaid)}`].filter(Boolean).join(' · ')}</p>
       <ReturnsList returns={order.returns} />
-      {customer?.phone && <WhatsAppLink phone={customer.phone} message={receiptText(order, storeName)}>Send receipt on WhatsApp</WhatsAppLink>}
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
+        <Button type="button" variant="outline" icon={Receipt} onClick={() => void printSlip(order)}>Print</Button>
+        {customer?.phone && <WhatsAppLink phone={customer.phone} message={receiptText(order, storeName)}>WhatsApp</WhatsAppLink>}
+      </div>
     </div>
   );
 }

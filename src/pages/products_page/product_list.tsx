@@ -11,6 +11,7 @@ import { activeFilters } from '../../utils/category_filters';
 import findProducts, { findColours } from '../../utils/find_products';
 import formatQty from '../../utils/format_qty';
 import { stockLines, wholeProducts, type ProductFilters, type StockLine } from '../../utils/stock_lines';
+import startCategory from '../../utils/start_category';
 import stockState from '../../utils/stock_state';
 import upsertById from '../../utils/upsert_by_id';
 import withParam from '../../utils/with_param';
@@ -33,7 +34,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
   const [params, setParams] = useSearchParams();
   const canEdit = useCan('menu:update');
   const search = params.get('q') ?? '';
-  const category = params.get('cat') ?? ALL_CATEGORIES;
+  const category = params.get('cat') ?? startCategory(menu);
   const show = params.get('show') ?? 'sold';
   const setParam = (key: string, fallback = '') => (value: string) => setParams((prev) => withParam(prev, key, value, fallback), { replace: true });
 

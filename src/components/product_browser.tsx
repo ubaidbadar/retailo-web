@@ -33,6 +33,8 @@ interface ProductBrowserProps extends Omit<FilterGroupsProps, 'category'> {
  */
 export default function ProductBrowser({ search, categories, items, category, onCategory, onClear, count, detail, editCategories, children, ...groups }: ProductBrowserProps) {
   const { lg } = useBreakpoint();
+  // The only category is picked from the start, and "All" would be the same list.
+  const single = categories.length === 1 && category === categories[0]!._id;
   const props = { ...groups, category: categories.find((entry) => entry._id === category) };
   const picked = Object.keys(groups.filters).length + (groups.show && groups.show.value !== groups.show.options[0]?.value ? 1 : 0);
   const hasGroups = useFilterGroups(props).length > 0 || (groups.show?.options.length ?? 0) > 1;
@@ -47,12 +49,12 @@ export default function ProductBrowser({ search, categories, items, category, on
   if (lg) {
     const counted = (id: string) => items.filter((item) => item.categoryId === id).length;
     return (
-      <div className="grid grid-cols-[13rem_minmax(0,1fr)] items-start gap-5 xl:grid-cols-[14rem_minmax(0,1fr)] xl:gap-6">
-        <aside aria-label="Filters" className="sticky top-5 max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain rounded-card bg-surface p-3 shadow-card">
+      <div className="grid grid-cols-[12rem_minmax(0,1fr)] items-start gap-5 xl:gap-6">
+        <aside aria-label="Filters" className="sticky top-5 -ms-3 max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain ps-3">
           <FilterGroup label="Category" action={editCategories?.(true)}>
             <PickList
               name="category"
-              options={[{ value: ALL_CATEGORIES, label: 'All', count: items.length }, ...categories.map(({ _id, name }) => ({ value: _id, label: name, count: counted(_id) }))]}
+              options={[...(single ? [] : [{ value: ALL_CATEGORIES, label: 'All', count: items.length }]), ...categories.map(({ _id, name }) => ({ value: _id, label: name, count: counted(_id) }))]}
               value={category}
               onChange={onCategory}
             />
@@ -95,7 +97,7 @@ export default function ProductBrowser({ search, categories, items, category, on
             </Modal>
           )}
         </div>
-        <CategoryChips categories={categories} value={category} onChange={onCategory} />
+        {!single && <CategoryChips categories={categories} value={category} onChange={onCategory} />}
       </div>
       {status}
       {children}

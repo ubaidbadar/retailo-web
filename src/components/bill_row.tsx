@@ -14,7 +14,7 @@ interface BillRowProps {
   showDay?: boolean;
 }
 
-/** One bill on one line: number, time, customer, total, and how it stands. A tap opens it. */
+/** One bill on one line: number, time, customer, total, and what is not usual about it. A tap opens it. */
 export default function BillRow({ bill, known, showDay = false }: BillRowProps) {
   const cancelled = bill.status === 'cancelled';
   return (
@@ -23,7 +23,7 @@ export default function BillRow({ bill, known, showDay = false }: BillRowProps) 
       number={bill.dailyToken}
       known={known}
       component={({ open }) => (
-        <button type="button" onClick={open} className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-card bg-surface px-4 py-2.5 text-start shadow-card transition-colors -outline-offset-2 hover:bg-sunken">
+        <button type="button" onClick={open} className="flex min-h-16 w-full cursor-pointer items-center gap-3 bg-surface px-4 py-2.5 text-start transition-colors -outline-offset-2 hover:bg-sunken">
           <span className="w-16 shrink-0 truncate text-base font-semibold tabular-nums text-ink">#{bill.dailyToken}</span>
           <span className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem] md:items-center md:gap-4">
             <span className="block truncate font-medium text-ink"><bdi>{bill.customer?.name ?? 'Walk-in'}</bdi></span>
@@ -39,7 +39,7 @@ export default function BillRow({ bill, known, showDay = false }: BillRowProps) 
             <span className="flex gap-1">
               {bill.pendingSync && <Badge variant="warning">Not sent yet</Badge>}
               {Boolean(bill.returnedTotal) && <Badge variant="info">Returned</Badge>}
-              {cancelled ? <Badge variant="error">Cancelled</Badge> : bill.paymentStatus === 'khata' ? <Badge variant="warning">Khata</Badge> : <Badge variant="success">Paid</Badge>}
+              {cancelled ? <Badge variant="error">Cancelled</Badge> : bill.paymentStatus === 'khata' ? <Badge variant="warning">Khata</Badge> : null}
             </span>
           </span>
         </button>

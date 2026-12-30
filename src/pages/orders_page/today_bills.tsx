@@ -8,11 +8,11 @@ import BILL_FILTERS, { type BillFilter } from '../../constants/bill_filters';
 import useGet from '../../hooks/useGet';
 import useOutboxStore from '../../store/outbox_store';
 import type Order from '../../types/order';
-import Chips from '../../ui/chips';
-import formatRs from '../../utils/format_rs';
 import orderMatches from '../../utils/order_matches';
 import withOutbox from '../../utils/with_outbox';
 import withParam from '../../utils/with_param';
+import BillChips from './bill_chips';
+import SalesLine from './sales_line';
 
 const fits = (order: Order, show: BillFilter) =>
   show === 'all' ||
@@ -33,18 +33,16 @@ export default function TodayBills() {
   const shown = all.filter((order) => fits(order, show)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const sales = all.reduce((sum, order) => sum + (order.status === 'cancelled' ? 0 : order.total - (order.returnedTotal ?? 0)), 0);
   const sold = all.filter((order) => order.status !== 'cancelled').length;
-  const tabs = BILL_FILTERS.map((tab) => ({ ...tab, count: all.filter((order) => fits(order, tab.value)).length }));
+  const counts = Object.fromEntries(BILL_FILTERS.map(({ value }) => [value, all.filter((order) => fits(order, value)).length])) as Record<BillFilter, number>;
 
   if (!all.length) return <EmptyState icon={ClipboardList} title={params.get('q') ? 'No matching bills' : 'No bills today yet'} text={params.get('q') ? 'Try another search, or pick more days in the filter.' : 'Bills you make show here.'} />;
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">
-        <span className="font-semibold tabular-nums text-ink">{formatRs(sales)}</span> sold on {sold === 1 ? '1 bill' : `${sold} bills`}
-      </p>
-      <Chips name="show" label="Bills" options={tabs} value={show} onChange={(value) => setParams((prev) => withParam(prev, 'show', value, 'all'), { replace: true })} />
+      <SalesLine sales={sales} bills={sold} />
+      <BillChips counts={counts} value={show} onChange={(value) => setParams((prev) => withParam(prev, 'show', value, 'all'), { replace: true })} />
       {shown.length ? (
-        <ul aria-label="Bills" className="flex flex-col gap-2">
+        <ul aria-label="Bills" className="divide-y divide-border overflow-hidden rounded-card bg-surface shadow-card">
           {shown.map((order) => (
             <li key={order.clientId ?? order._id}>
               <BillRow bill={{ ...order, itemCount: order.items.length }} known={order} />

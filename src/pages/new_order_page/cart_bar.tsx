@@ -31,7 +31,7 @@ export default function CartBar({ control, taxByPaymentMethod, onOpen }: CartBar
         {itemCount}
       </span>
       <span className="text-base font-semibold whitespace-nowrap tabular-nums">{formatRs(totals.total)}</span>
-      <span className="truncate text-sm opacity-80">{ORDER_TYPE_LABELS[type]}</span>
+      {type === 'delivery' && <span className="truncate text-sm opacity-80">{ORDER_TYPE_LABELS.delivery}</span>}
       <span className="ms-auto flex shrink-0 items-center gap-0.5 text-sm font-semibold">
         View bill
         <ChevronRight size={18} aria-hidden="true" />

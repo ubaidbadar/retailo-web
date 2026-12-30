@@ -2,6 +2,7 @@ import type MenuItem from '../types/menu_item';
 import type MenuSize from '../types/menu_size';
 import colourGroup, { OTHER_COLOURS } from './colour_group';
 import { coloursOf, hasColours, type Colour } from './colours';
+import packParts from './pack_parts';
 
 /** What was ticked in each filter (company, colour, size, or a category's own), by what it is called. Nothing ticked is everything. */
 export type ProductFilters = Record<string, string[]>;
@@ -81,6 +82,9 @@ export function filterOptions(kind: string, products: MenuItem[], filters: Produ
   return options.sort((a, b) => Number(a.value === OTHER_COLOURS) - Number(b.value === OTHER_COLOURS) || a.value.localeCompare(b.value));
 }
 
-/** "Small 6 · Quarter 2 · Gallon 1", or nothing for a colour that has only one size. */
-export const sizesInStock = ({ product, sizes }: StockLine, format: (qty: number) => string) =>
-  sizes.flatMap((size) => (sizeOf(product, size) ? [`${sizeOf(product, size)} ${format(size.stock)}`] : [])).join(' · ');
+/** "Small 6 · Quarter 2 · Gallon 1", or nothing for a colour that has only one size. "Quarter 0.91 Ltr" is told by its word alone while no other size shares it. */
+export const sizesInStock = ({ product, sizes }: StockLine, format: (qty: number) => string) => {
+  const words = new Set(sizes.map((size) => packParts(sizeOf(product, size)).name));
+  const short = (size: MenuSize) => (words.size === sizes.length ? packParts(sizeOf(product, size)).name : sizeOf(product, size));
+  return sizes.flatMap((size) => (sizeOf(product, size) ? [`${short(size)} ${format(size.stock)}`] : [])).join(' · ');
+};

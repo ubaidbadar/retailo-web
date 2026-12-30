@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
+import useCan from '../../../hooks/useCan';
 import type FormComponentProps from '../../../types/form_component_props';
 import Button from '../../../ui/button';
 import Input from '../../../ui/input';
@@ -8,27 +9,25 @@ import calcTotals from '../../../utils/calc_totals';
 import fieldError from '../../../utils/field_error';
 import formatRs from '../../../utils/format_rs';
 import parseAmount from '../../../utils/parse_amount';
+import DeliverySection from './delivery_section';
 
-/** Discounts are the exception, so the box hides behind "Add discount"; an order that already has one shows it. */
-export default function DiscountField({ control, register, errors }: FormComponentProps) {
-  const [discount, items] = useWatch({ control, name: ['discount', 'items'] });
+/** A discount and a delivery are the exception, so each hides behind its word until it is asked for; a bill that has one shows it. */
+export default function BillExtras(props: FormComponentProps) {
+  const { control, register, errors, setValue } = props;
+  const canDiscount = useCan('orders:discount');
+  const [discount, items, type] = useWatch({ control, name: ['discount', 'items', 'type'] });
   const entered = parseAmount(discount);
   const applied = calcTotals(items ?? [], entered, 0).discount;
   const error = fieldError(errors, 'discount');
   const [open, setOpen] = useState(false);
 
+  const delivery = type === 'delivery';
   const expanded = open || Boolean(Number(discount)) || Boolean(error);
   const field = register('discount');
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {!expanded && (
-        <div className="flex min-h-control items-center">
-          <Button type="button" variant="primaryLink" icon={Plus} className="text-sm" onClick={() => setOpen(true)}>
-            Add discount
-          </Button>
-        </div>
-      )}
-      {expanded && (
+    <div className="flex min-w-0 flex-col gap-3">
+      <DeliverySection {...props} />
+      {canDiscount && expanded && (
         <>
           <Input
             label="Discount (Rs)"
@@ -48,6 +47,12 @@ export default function DiscountField({ control, register, errors }: FormCompone
             </p>
           )}
         </>
+      )}
+      {((canDiscount && !expanded) || !delivery) && (
+        <div className="flex min-h-control flex-wrap items-center gap-x-5">
+          {canDiscount && !expanded && <Button type="button" variant="primaryLink" icon={Plus} className="text-sm" onClick={() => setOpen(true)}>Discount</Button>}
+          {!delivery && <Button type="button" variant="primaryLink" icon={Plus} className="text-sm" onClick={() => setValue('type', 'delivery', { shouldDirty: true })}>Delivery</Button>}
+        </div>
       )}
     </div>
   );

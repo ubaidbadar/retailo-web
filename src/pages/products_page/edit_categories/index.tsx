@@ -30,8 +30,8 @@ export default function EditCategories({ menu, onUpdate, iconOnly = false }: Edi
         iconOnly ? <IconButton icon={Pencil} size="sm" aria-label="Edit categories" onClick={open} /> : <Button type="button" variant="outline" icon={Pencil} onClick={open}>Edit categories</Button>
       }
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">In this order on the New sale screen.</p>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-sm text-muted">{categories.length === 1 ? '1 category' : `${categories.length} categories`}</p>
         <FormDrawer
           title="Add category"
           schema={categorySchema}

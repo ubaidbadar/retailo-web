@@ -1,4 +1,3 @@
-import { Pencil } from 'lucide-react';
 import lineTotal from '@shared/quantity';
 import QtyStepper from '../../../components/qty_stepper';
 import type CartItem from '../../../types/cart_item';
@@ -35,7 +34,6 @@ export default function CartLine({ line, onQty, onPrice, canChangePrice }: CartL
           // Keyed by its price, so a price set elsewhere shows; while typing it keeps what is typed ("35.").
           <Input
             key={`${line.key}-${line.menuPrice}`}
-            icon={Pencil}
             inputMode="decimal"
             defaultValue={line.price}
             aria-label={`Price of one ${line.name}`}

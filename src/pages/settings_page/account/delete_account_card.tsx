@@ -1,4 +1,3 @@
-import { Trash2 } from 'lucide-react';
 import SectionCard from '../../../components/section_card';
 import api from '../../../config/api';
 import AlertModal from '../../../ui/alert_modal/modal';
@@ -21,20 +20,18 @@ export default function DeleteAccountCard() {
   return (
     <SectionCard
       title="Delete account"
-      description="Permanently delete your user account, your profile, and all active sessions. This cannot be undone."
-    >
-      <AlertModal
-        title="Delete your account?"
-        description="Your profile and all sessions will be deleted permanently. If you own the store, hand it to someone else first."
-        confirmText="Delete account"
-        cancelText="Keep account"
-        onConfirm={deleteAccount}
-        component={({ open }) => (
-          <Button variant="danger" icon={Trash2} onClick={open}>
-            Delete account
-          </Button>
-        )}
-      />
-    </SectionCard>
+      description="Removes you, your profile and every sign-in for good."
+      compactHeader
+      action={
+        <AlertModal
+          title="Delete your account?"
+          description="Your profile and all sessions will be deleted permanently. If you own the store, hand it to someone else first."
+          confirmText="Delete account"
+          cancelText="Keep account"
+          onConfirm={deleteAccount}
+          component={({ open }) => <Button variant="danger" className="shrink-0" onClick={open}>Delete</Button>}
+        />
+      }
+    />
   );
 }

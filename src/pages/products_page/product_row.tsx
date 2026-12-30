@@ -5,8 +5,9 @@ import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
 import type MenuSize from '../../types/menu_size';
 import Drawer from '../../ui/drawer/modal';
+import Swatch from '../../ui/swatch';
 import { ownValues } from '../../utils/category_filters';
-import { hasColours, sizesLabel } from '../../utils/colours';
+import { coloursOf, hasColours, packsOf, sizesLabel } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import priceRange from '../../utils/price_range';
 import { sizesInStock, type StockLine } from '../../utils/stock_lines';
@@ -26,11 +27,17 @@ export const ROW_HEIGHT = 100;
 /** "407 Large": short enough for its corner. */
 const shortName = (size: MenuSize) => [size.code || colourName(size), size.pack].filter(Boolean).join(' ') || size.name;
 
+/** A product of many colours in several sizes, shown whole. */
+const mixed = ({ product, colour }: StockLine) => !colour && hasColours(product) && packsOf(product).length > 1;
+
 /** What stands under the number on the shelf. */
-function stockNote({ product, sizes, colour }: StockLine) {
+function stockNote(line: StockLine) {
+  const { product, sizes, colour } = line;
   const state = stockState({ sizes });
   if (product.hidden) return 'not sold';
   if (state === 'out') return 'out of stock';
+  // Quarters and drums make no number together: how many of its colours are there says more.
+  if (mixed(line)) return 'colours in stock';
   if (state === 'ok') return `${product.unit} in stock`;
   // Of several sizes the total says little when only one ran out: name it, or count them.
   const short = sizes.filter((size) => size.minStock > 0 && sizeState(size) !== 'ok');
@@ -48,7 +55,7 @@ const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-mute
 export default function ProductRow({ line, categories, onSaved, onDeleted }: ProductRowProps) {
   const { product, colour, sizes } = line;
   const state = product.hidden ? 'ok' : stockState({ sizes });
-  const stock = sizes.reduce((sum, size) => sum + size.stock, 0);
+  const stock = mixed(line) ? coloursOf(product).filter((entry) => entry.sizes.some((size) => size.stock > 0)).length : sizes.reduce((sum, size) => sum + size.stock, 0);
   const own = ownValues(product, categories.find((entry) => entry._id === product.categoryId));
   return (
     <Drawer
@@ -60,6 +67,7 @@ export default function ProductRow({ line, categories, onSaved, onDeleted }: Pro
               <Photo src={product.photo} sizes={product.photoSizes} shownAt="48px" className="size-full object-cover" />
             </span>
           )}
+          {colour && !product.photo && <Swatch name={colour.name} className="size-8" />}
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 leading-5 font-semibold text-ink"><bdi>{colour?.name ?? product.name}</bdi></span>
             <span className="block truncate text-sm leading-5 text-muted">{[...(colour ? [productTitle(product)] : [product.brand, sizesLabel(product)]), ...own].filter(Boolean).join(' · ')}</span>

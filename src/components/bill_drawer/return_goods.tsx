@@ -1,4 +1,3 @@
-import { Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useWatch, type Control, type FieldValues } from 'react-hook-form';
 import { allowsDecimals } from '@shared/units';
@@ -6,7 +5,7 @@ import api from '../../config/api';
 import PAYMENT_LABELS from '../../constants/payment_labels';
 import PAYMENT_METHODS from '../../constants/payment_methods';
 import type Order from '../../types/order';
-import Button from '../../ui/button';
+import type OverlayTrigger from '../../types/overlay_trigger';
 import Input from '../../ui/input';
 import Select from '../../ui/select';
 import Toggle from '../../ui/toggle';
@@ -32,7 +31,7 @@ function GiveBack({ order, control }: { order: Order; control: Control<FieldValu
 }
 
 /** Goods brought back on a bill: how many of each, and how the money goes back. */
-export default function ReturnGoods({ order }: { order: Order }) {
+export default function ReturnGoods({ order, component }: { order: Order; component: OverlayTrigger }) {
   // Names this return, so sending it again after a lost answer saves it once. The count makes the next one another.
   const [draft] = useState(() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
   const methods = [
@@ -79,11 +78,7 @@ export default function ReturnGoods({ order }: { order: Order }) {
           <Input label="Note (optional)" dir="auto" {...register('note')} error={fieldError(errors, 'note')} />
         </>
       )}
-      component={({ open }) => (
-        <Button type="button" variant="outline" icon={Undo2} onClick={open}>
-          Return goods
-        </Button>
-      )}
+      component={component}
     />
   );
 }

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { Colour } from '../utils/colours';
 import type MenuCategory from '../types/menu_category';
 import type MenuItem from '../types/menu_item';
+import Swatch from '../ui/swatch';
 import { activeFilters } from '../utils/category_filters';
 import { filterOptions, type ProductFilters } from '../utils/stock_lines';
 
@@ -23,10 +24,10 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function FilterGroup({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <fieldset className="min-w-0 border-b border-border py-3 first:pt-0 last:border-0 last:pb-0">
+    <fieldset className="min-w-0 pb-5 last:pb-0">
       <legend className="sr-only">{label}</legend>
-      <div className="flex min-h-8 items-center justify-between gap-2 ps-2">
-        <p aria-hidden="true" className="text-sm font-semibold text-ink">{label}</p>
+      <div className="mb-1 flex min-h-6 items-center justify-between gap-2 ps-3">
+        <p aria-hidden="true" className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</p>
         {action}
       </div>
       {children}
@@ -34,13 +35,13 @@ export function FilterGroup({ label, action, children }: { label: string; action
   );
 }
 
-const rowClasses = 'relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1 text-sm text-body hover:bg-hover lg:min-h-8 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus';
+const rowClasses = 'relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 py-1 text-sm text-body hover:bg-hover lg:min-h-8 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus';
 const countClasses = 'text-xs tabular-nums text-muted';
 
-/** One out of a list: the picked row is filled. */
+/** One out of a list: the picked row is marked like the open page in the settings menu. */
 export function PickList({ name, options, value, onChange }: { name: string; options: { value: string; label: string; count?: number }[]; value: string; onChange: (value: string) => void }) {
   return options.map((option) => (
-    <label key={option.value} className={`${rowClasses} has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary`}>
+    <label key={option.value} className={`${rowClasses} has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary has-checked:before:absolute has-checked:before:inset-y-1.5 has-checked:before:-start-3 has-checked:before:w-1 has-checked:before:rounded-e-pill has-checked:before:bg-primary`}>
       <input type="radio" name={name} className="sr-only" checked={option.value === value} onChange={() => onChange(option.value)} />
       <span className="min-w-0 flex-1"><bdi>{option.label}</bdi></span>
       {option.count !== undefined && <> <span className={countClasses}>{option.count}</span></>}
@@ -49,7 +50,7 @@ export function PickList({ name, options, value, onChange }: { name: string; opt
 }
 
 /** Several of a list. */
-function TickList({ options, picked, onChange }: { options: { value: string; count: number }[]; picked: string[]; onChange: (values: string[]) => void }) {
+function TickList({ options, picked, swatches, onChange }: { swatches: boolean; options: { value: string; count: number }[]; picked: string[]; onChange: (values: string[]) => void }) {
   // A tick shows at once; the list and the address follow a moment later.
   const [ticked, setTicked] = useState(picked);
   const [known, setKnown] = useState(picked.join('|'));
@@ -67,6 +68,7 @@ function TickList({ options, picked, onChange }: { options: { value: string; cou
     return (
       <label key={value} className={`${rowClasses} ${on ? 'font-medium text-ink' : ''}`}>
         <input type="checkbox" checked={on} onChange={toggle} className="size-5 shrink-0 accent-primary outline-hidden lg:size-4" />
+        {swatches && <Swatch name={value} />}
         <span className="min-w-0 flex-1"><bdi>{value}</bdi></span> <span className={countClasses}>{count}</span>
       </label>
     );
@@ -91,7 +93,7 @@ export default function FilterGroups({ show, onChange, ...props }: FilterGroupsP
       )}
       {groups.map(({ key, label, options }) => (
         <FilterGroup key={key} label={label}>
-          <TickList options={options} picked={props.filters[key] ?? []} onChange={(values) => onChange(key, values)} />
+          <TickList swatches={key === 'colour'} options={options} picked={props.filters[key] ?? []} onChange={(values) => onChange(key, values)} />
         </FilterGroup>
       ))}
     </>
