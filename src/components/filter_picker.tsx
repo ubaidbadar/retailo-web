@@ -1,9 +1,9 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import type OverlayProps from '../../types/overlay_props';
-import withOverlay from '../../hoc/withOverlay';
-import Button from '../../ui/button';
-import Modal from '../../ui/modal';
+import type OverlayProps from '../types/overlay_props';
+import withOverlay from '../hoc/withOverlay';
+import Button from '../ui/button';
+import Modal from '../ui/modal';
 
 interface FilterPickerPanelProps extends OverlayProps {
   label: string;

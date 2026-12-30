@@ -6,6 +6,7 @@ import SectionCard from '../../../components/section_card';
 import Button from '../../../ui/button';
 import api from '../../../config/api';
 import type Menu from '../../../types/menu';
+import { BUILT_IN } from '../../../utils/category_filters';
 import CategoryFields from './category_fields';
 import CategoryRow from './category_row';
 import categorySchema from './category_schema';
@@ -24,7 +25,7 @@ export default function CategoriesTab({ menu, onUpdate }: { menu: Menu; onUpdate
           <FormDrawer
             title="Add category"
             schema={categorySchema}
-            defaultValues={{ name: '', priority: categories.length + 1 }}
+            defaultValues={{ name: '', priority: categories.length + 1, filters: BUILT_IN }}
             onSave={(values) => api.post('/menu/categories', values).then((res) => onUpdate({ categories: res.data.categories }))}
             fields={(form) => <CategoryFields maxPriority={categories.length + 1} {...form} />}
             component={({ open }) => (

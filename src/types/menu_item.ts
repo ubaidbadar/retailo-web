@@ -15,6 +15,8 @@ export default interface MenuItem {
   photo?: string;
   photoSizes?: PhotoSizes;
   sizes: MenuSize[];
+  /** What it says for the owner's own filters of its category: Holder is Pin. */
+  details?: { key: string; value: string }[];
   /** Not sold any more. */
   hidden: boolean;
   /** Quick added on this device and not on the server yet. */

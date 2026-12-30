@@ -8,7 +8,7 @@ import ColourRow from './colour_row';
 import type { ColourValues, RowValues } from './colour_sizes';
 
 /** The list of a product's colours or codes: the saved ones one by one, and a box to type more. */
-export default function ColourFields({ control, register, errors }: Pick<FormComponentProps, 'control' | 'register' | 'errors'>) {
+export default function ColourFields({ label, control, register, errors }: Pick<FormComponentProps, 'control' | 'register' | 'errors'> & { label?: string }) {
   const colours = useFieldArray({ control, name: 'colours', keyName: 'fieldId' });
   const rows: RowValues[] = useWatch({ control, name: 'rows' }) ?? [];
   const count = readColours(useWatch({ control, name: 'newColours' }) ?? '').length;
@@ -24,7 +24,7 @@ export default function ColourFields({ control, register, errors }: Pick<FormCom
     <>
       {saved.length > 0 && (
         <fieldset className="min-w-0">
-          <legend className="text-sm font-semibold text-ink">Colours or codes</legend>
+          <legend className="text-sm font-semibold text-ink">{label ?? 'Colours or codes'}</legend>
           <ul className="divide-y divide-border">
             {saved.map((colour, index) => (
               <ColourRow
@@ -42,7 +42,7 @@ export default function ColourFields({ control, register, errors }: Pick<FormCom
       )}
       <div ref={list} className="scroll-mb-24">
         <Textarea
-          label={saved.length ? 'Add more colours or codes' : 'Colours or codes'}
+          label={saved.length ? `Add more: ${(label ?? 'Colours or codes').toLowerCase()}` : (label ?? 'Colours or codes')}
           dir="auto"
           rows={saved.length ? 3 : 7}
           placeholder={'407 Mango Yellow\n408 Stunning Gold\nOff White'}

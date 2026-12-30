@@ -26,6 +26,11 @@ const fields = {
   photo: z.string().nullish(),
   description: z.string().trim().max(200).default(''),
   hidden: z.boolean().default(false),
+  /** What it says for the owner's own filters; an empty one is left out. */
+  details: z
+    .record(z.string(), z.string().trim().max(40, 'Use a shorter one'))
+    .default({})
+    .transform((values) => Object.entries(values).flatMap(([key, value]) => (value ? [{ key, value }] : []))),
 };
 
 /** Only sizes. One size needs no name; several need one each, and no two names or barcodes the same. */

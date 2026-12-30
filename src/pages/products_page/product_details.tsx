@@ -7,6 +7,7 @@ import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
 import AlertModal from '../../ui/alert_modal/modal';
 import Button from '../../ui/button';
+import { filtersOf, isOwn, labelOf } from '../../utils/category_filters';
 import { hasColours } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import formatRate from '../../utils/format_rate';
@@ -36,6 +37,10 @@ export default function ProductDetails({ product, colour, categories, onSaved, o
   const canCost = useCan('menu:cost');
   // Costs come from purchases: until the first one there is nothing to show.
   const seesCost = canCost && product.sizes.some((size) => size.cost);
+  const category = categories.find((entry) => entry._id === product.categoryId);
+  const own = filtersOf(category).filter((filter) => isOwn(filter.key));
+  // Plain sizes may hold a colour too, unless the category has its own word for them.
+  const sizeLabel = labelOf(category, 'size');
   const remove = () =>
     api
       .delete<{ hidden: boolean }>(`/menu/items/${product._id}`)
@@ -48,7 +53,7 @@ export default function ProductDetails({ product, colour, categories, onSaved, o
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="-mt-2 text-sm text-muted">{[product.brand, categories.find((entry) => entry._id === product.categoryId)?.name].filter(Boolean).join(' · ')}</p>
+      <p className="-mt-2 text-sm text-muted">{[product.brand, category?.name, ...own.flatMap(({ key, label }) => product.details?.filter((entry) => entry.key === key).map((entry) => `${label}: ${entry.value}`) ?? [])].filter(Boolean).join(' · ')}</p>
       <div className="grid auto-cols-fr grid-flow-col gap-2">
         <Can permission="menu:update">
           <FormDrawer
@@ -68,7 +73,7 @@ export default function ProductDetails({ product, colour, categories, onSaved, o
       {hasColours(product) ? <ColourStock product={product} colour={colour} /> : <table className="w-full text-sm">
         <thead className="text-xs text-muted">
           <tr className="border-b border-border">
-            <th scope="col" className="py-2 text-start font-medium">Size or colour</th>
+            <th scope="col" className="py-2 text-start font-medium">{sizeLabel && sizeLabel !== 'Size' ? sizeLabel : 'Size or colour'}</th>
             {seesCost && <th scope="col" className="py-2 text-end font-medium">Cost</th>}
             <th scope="col" className="py-2 text-end font-medium">Price</th>
             <th scope="col" className="py-2 text-end font-medium">Stock</th>

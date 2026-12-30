@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import Can from '../../components/can';
 import CategoryChips from '../../components/category_chips';
 import EmptyState from '../../components/empty_state';
+import CategoryFilters from '../../components/category_filters';
 import FormDrawer from '../../components/form_drawer';
 import SearchInput from '../../components/search_input';
 import VirtualList from '../../components/virtual_list';
@@ -11,13 +12,13 @@ import ALL_CATEGORIES from '../../constants/all_categories';
 import type Menu from '../../types/menu';
 import type MenuItem from '../../types/menu_item';
 import Button from '../../ui/button';
+import { filtersOf } from '../../utils/category_filters';
 import findProducts, { findColours } from '../../utils/find_products';
 import formatQty from '../../utils/format_qty';
-import { filterOptions, stockLines, wholeProducts, type FilterKind, type ProductFilters, type StockLine } from '../../utils/stock_lines';
+import { stockLines, wholeProducts, type ProductFilters, type StockLine } from '../../utils/stock_lines';
 import stockState from '../../utils/stock_state';
 import upsertById from '../../utils/upsert_by_id';
 import withParam from '../../utils/with_param';
-import FilterPicker from './filter_picker';
 import ProductFields from './product_fields';
 import { newProductValues } from './product_form_values';
 import ProductRow, { ROW_HEIGHT } from './product_row';
@@ -28,11 +29,8 @@ interface ProductListProps {
   onUpdate: (changes: Partial<Menu>) => void;
 }
 
-const FILTERS: { kind: FilterKind; label: string }[] = [
-  { kind: 'company', label: 'Company' },
-  { kind: 'colour', label: 'Colour' },
-  { kind: 'size', label: 'Size' },
-];
+/** What the address holds beside the ticked filters. */
+const OTHERS = ['q', 'cat', 'show', 'tab'];
 /** Ticked values share one entry of the address; no company or size is written with this. */
 const BETWEEN = '|';
 
@@ -47,13 +45,19 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
   const show = params.get('show') ?? 'sold';
   const setParam = (key: string, fallback = '') => (value: string) => setParams((prev) => withParam(prev, key, value, fallback), { replace: true });
 
-  const ticked = (kind: FilterKind) => (category === ALL_CATEGORIES ? [] : (params.get(kind)?.split(BETWEEN) ?? []));
-  const filters: ProductFilters = { company: ticked('company'), colour: ticked('colour'), size: ticked('size') };
+  const chosen = menu.categories.find((entry) => entry._id === category);
+  const filters: ProductFilters = Object.fromEntries(
+    filtersOf(chosen).flatMap(({ key }) => {
+      const values = chosen && params.get(key)?.split(BETWEEN);
+      return values ? [[key, values]] : [];
+    }),
+  );
+  const anyTicked = Object.keys(filters).length > 0;
 
   const items = menu.items.filter((item) => !item.newItem && item.hidden === (show === 'hidden'));
   const found = findProducts({ ...menu, items }, search, category);
   const searched = findColours({ ...menu, items }, search, category);
-  const inLines = searched.length > 0 || filters.colour.length > 0 || filters.size.length > 0;
+  const inLines = searched.length > 0 || Boolean(filters.colour || filters.size);
   const all: StockLine[] = inLines ? stockLines(found, filters, searched) : wholeProducts(found, filters);
   const short = show === 'hidden' ? [] : all.filter((line) => stockState(line) !== 'ok');
   const shown = show === 'low' ? short : all;
@@ -62,12 +66,10 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
   const count = `${shown.length} ${inLines ? 'item' : 'product'}${shown.length === 1 ? '' : 's'}`;
   const inStock = shown.reduce((sum, line) => sum + line.sizes.reduce((total, size) => total + Math.max(size.stock, 0), 0), 0);
 
-  // Only what tells this category's products apart: pipes of one company have no company filter.
-  const pickers = category === ALL_CATEGORIES ? [] : FILTERS.map((filter) => ({ ...filter, options: filterOptions(filter.kind, found, filters, searched) })).filter(({ kind, options }) => options.length > 1 || filters[kind].length > 0);
   const clear = (changes: [string, string][]) =>
     setParams((prev) => {
       const next = withParam(prev, 'show', show, 'sold');
-      for (const { kind } of FILTERS) next.delete(kind);
+      for (const key of [...next.keys()]) if (!OTHERS.includes(key)) next.delete(key);
       for (const [key, value] of changes) {
         if (value) next.set(key, value);
         else next.delete(key);
@@ -108,13 +110,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
         </Can>
       </div>
       <CategoryChips categories={menu.categories} value={category} onChange={(value) => clear([['cat', value === ALL_CATEGORIES ? '' : value]])} />
-      {pickers.length > 0 && (
-        <div role="group" aria-label="Filters" className="hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:px-0.5">
-          {pickers.map(({ kind, label, options }) => (
-            <FilterPicker key={kind} label={label} options={options} picked={filters[kind]} onChange={(values) => setParam(kind)(values.join(BETWEEN))} result={`Show ${count}`} />
-          ))}
-        </div>
-      )}
+      {chosen && <CategoryFilters category={chosen} products={found} searched={searched} filters={filters} onChange={(key, values) => setParam(key)(values.join(BETWEEN))} result={`Show ${count}`} />}
       <div className="flex min-h-8 items-center justify-between gap-2 text-sm">
         <p className={inLines ? 'font-semibold text-ink' : 'text-muted'}>
           {count}
@@ -124,7 +120,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
         </p>
         <div className="flex items-center gap-1">
           {filtered && <Button variant="ghost" size="sm" onClick={() => setParam('show', 'sold')('sold')}>Show all</Button>}
-          {pickers.some(({ kind }) => filters[kind].length > 0) && <Button type="button" variant="ghost" size="sm" onClick={() => clear([])}>Clear filters</Button>}
+          {anyTicked && <Button type="button" variant="ghost" size="sm" onClick={() => clear([])}>Clear filters</Button>}
           {!filtered && !inLines && notSold > 0 && <Button variant="ghost" size="sm" onClick={() => setParam('show', 'sold')('hidden')}>{notSold} not sold</Button>}
           {!filtered && short.length > 0 && (
             <Button variant="ghost" size="sm" className="text-danger-700!" onClick={() => setParam('show', 'sold')('low')}>

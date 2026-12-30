@@ -29,7 +29,8 @@ export function sizesByFit(product: MenuItem, search: string): MenuSize[] {
 export const bestSize = (product: MenuItem, search: string) => sizesByFit(product, search)[0]!;
 
 /**
- * Products of one category (or all) that fit every typed word: in the name, brand, size or colour, category or barcode,
+ * Products of one category (or all) that fit every typed word: in the name, brand, size or colour, category, the owner's
+ * own filters or barcode,
  * in any order. Those whose name has the words come first.
  */
 export default function findProducts({ categories, items }: Pick<Menu, 'categories' | 'items'>, search: string, categoryId: string): MenuItem[] {
@@ -42,7 +43,7 @@ export default function findProducts({ categories, items }: Pick<Menu, 'categori
     .map((item) => {
       if (!wanted.length) return { item, score: 0 };
       const name = plain(item.name);
-      const rest = plain([item.brand, names.get(item.categoryId), item.sizes.map((size) => size.name).join(' ')].filter(Boolean).join(' '));
+      const rest = plain([item.brand, names.get(item.categoryId), item.sizes.map((size) => size.name).join(' '), ...(item.details ?? []).map((entry) => entry.value)].filter(Boolean).join(' '));
       const codes = item.sizes.flatMap((size) => size.barcode?.toLowerCase() ?? []);
       const byCode = (word: string) => codes.some((code) => code.startsWith(word));
       const fits = typed.every(byCode) || wanted.every((word) => has(name, word) || has(rest, word) || byCode(word));
@@ -65,7 +66,7 @@ export function findColours({ categories, items }: Pick<Menu, 'categories' | 'it
   return items
     .filter((item) => (categoryId === ALL_CATEGORIES || item.categoryId === categoryId) && hasColours(item))
     .flatMap((product) => {
-      const about = plain([product.name, product.brand, names.get(product.categoryId), ...new Set(product.sizes.map((size) => size.pack))].filter(Boolean).join(' '));
+      const about = plain([product.name, product.brand, names.get(product.categoryId), ...(product.details ?? []).map((entry) => entry.value), ...new Set(product.sizes.map((size) => size.pack))].filter(Boolean).join(' '));
       const left = wanted.filter((word) => !has(about, word));
       return left.length ? coloursOf(product).filter((colour) => left.every((word) => colour.code.toLowerCase() === word || has(plain(colour.name), word))).map((colour) => ({ product, colour })) : [];
     });

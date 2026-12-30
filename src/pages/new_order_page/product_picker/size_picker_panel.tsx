@@ -22,6 +22,8 @@ interface SizePickerPanelProps extends OverlayProps {
   product: MenuItem;
   /** The colour that was searched for, picked already. */
   colour?: string;
+  /** The size that was tapped, picked already. */
+  sizeId?: string;
   /** What was typed: the size it names is picked already. */
   search: string;
   onAdd: (item: CartItem) => void;
@@ -31,18 +33,19 @@ interface SizePickerPanelProps extends OverlayProps {
 const LONG = 8;
 
 /** Which size or colour, and how many. Enter adds it. A colour is never guessed: it is searched for or tapped. */
-export default function SizePickerPanel({ product, colour: searched, search, onAdd, ...overlay }: SizePickerPanelProps) {
+export default function SizePickerPanel({ product, colour: searched, sizeId: tapped, search, onAdd, ...overlay }: SizePickerPanelProps) {
   const inColours = hasColours(product);
   const colours = inColours ? coloursOf(product) : [];
+  const first = product.sizes.find((entry) => entry._id === tapped) ?? bestSize(product, search);
   const [colourKey, setColourKey] = useState(searched ?? '');
-  const [pack, setPack] = useState(() => bestSize(product, search).pack ?? '');
+  const [pack, setPack] = useState(first.pack ?? '');
   const [filter, setFilter] = useState('');
   /** A long list is out of the way once a colour is picked. */
   const [choosing, setChoosing] = useState(!searched);
   const colour = colours.find((entry) => entry.key === colourKey);
   const packs = [...new Set((colour?.sizes ?? product.sizes).map((entry) => entry.pack ?? ''))];
   const inPack = (entry: MenuSize) => (entry.pack ?? '') === pack;
-  const [sizeId, setSizeId] = useState(() => bestSize(product, search)._id);
+  const [sizeId, setSizeId] = useState(first._id);
   const [typed, setTyped] = useState('1');
   const picked = inColours ? (colour?.sizes.find(inPack) ?? colour?.sizes[0]) : (product.sizes.find((entry) => entry._id === sizeId) ?? product.sizes[0]);
   const long = colours.length > LONG;

@@ -5,6 +5,7 @@ import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
 import type MenuSize from '../../types/menu_size';
 import Drawer from '../../ui/drawer/modal';
+import { ownValues } from '../../utils/category_filters';
 import { hasColours, sizesLabel } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
 import priceRange from '../../utils/price_range';
@@ -48,6 +49,7 @@ export default function ProductRow({ line, categories, onSaved, onDeleted }: Pro
   const { product, colour, sizes } = line;
   const state = product.hidden ? 'ok' : stockState({ sizes });
   const stock = sizes.reduce((sum, size) => sum + size.stock, 0);
+  const own = ownValues(product, categories.find((entry) => entry._id === product.categoryId));
   return (
     <Drawer
       title={product.name}
@@ -60,7 +62,7 @@ export default function ProductRow({ line, categories, onSaved, onDeleted }: Pro
           )}
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 leading-5 font-semibold text-ink"><bdi>{colour?.name ?? product.name}</bdi></span>
-            <span className="block truncate text-sm leading-5 text-muted">{colour ? productTitle(product) : [product.brand, sizesLabel(product)].filter(Boolean).join(' · ')}</span>
+            <span className="block truncate text-sm leading-5 text-muted">{[...(colour ? [productTitle(product)] : [product.brand, sizesLabel(product)]), ...own].filter(Boolean).join(' · ')}</span>
             <span className="block truncate text-sm leading-5 font-medium tabular-nums text-ink">{(colour && sizesInStock(line, formatQty)) || priceRange(sizes)}</span>
           </span>
           <span className="max-w-28 shrink-0 text-end">

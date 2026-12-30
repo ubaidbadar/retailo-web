@@ -5,6 +5,7 @@ import type MenuCategory from '../../../types/menu_category';
 import AlertModal from '../../../ui/alert_modal/modal';
 import IconButton from '../../../ui/icon_button';
 import api from '../../../config/api';
+import { allFilters, filtersOf } from '../../../utils/category_filters';
 import getAxiosMessage from '../../../utils/get_axios_message';
 import toast from '../../../utils/toast';
 import CategoryFields from './category_fields';
@@ -42,12 +43,13 @@ export default function CategoryRow({ category, dishes, priority, priorityLimit,
         <p className="text-sm text-muted">
           {dishes} {dishes === 1 ? 'product' : 'products'}
         </p>
+        <p className="text-sm text-muted">Filters: <bdi>{filtersOf(category).map((filter) => filter.label).join(', ') || 'none'}</bdi></p>
       </div>
       <Can permission="menu:update">
         <FormDrawer
           title="Edit category"
           schema={categorySchema}
-          defaultValues={{ name: category.name, priority }}
+          defaultValues={{ name: category.name, priority, filters: allFilters(category) }}
           onSave={(values) => api.patch(`/menu/categories/${category._id}`, values).then((res) => onSaved(res.data.categories))}
           fields={(form) => <CategoryFields maxPriority={priorityLimit} {...form} />}
           component={({ open }) => <IconButton icon={Pencil} aria-label={`Edit ${category.name}`} onClick={open} />}

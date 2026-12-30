@@ -9,6 +9,7 @@ export const newProductValues = (categoryId: string) => ({
   description: '',
   hidden: false,
   categoryId,
+  details: {},
   byColour: false,
   sizes: [{ name: '', price: '', stock: '', barcode: '' }],
   packs: [{ name: '', price: '' }],
@@ -28,6 +29,7 @@ export default function productFormValues(product: MenuItem) {
     photo: product.photo,
     description: product.description ?? '',
     hidden: product.hidden,
+    details: Object.fromEntries((product.details ?? []).map(({ key, value }) => [key, value])),
     byColour,
     ...(byColour
       ? {
