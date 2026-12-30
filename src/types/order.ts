@@ -32,6 +32,8 @@ export default interface Order {
   paymentMethod?: PaymentMethod;
   payments?: { method: PaymentMethod | 'khata'; amount: number }[];
   paymentStatus: PaymentStatus;
+  /** Given with this bill beyond its total: a payment on what the customer already owed. */
+  khataPaid?: number;
   area?: string;
   address?: string;
   rider?: string;

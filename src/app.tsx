@@ -180,7 +180,7 @@ export default function App() {
     <>
       <InstallPromotion active={!loading && !isDesktop() && location.pathname === '/'} />
       {loading ? (
-        // The same cloche as index.html's boot screen, so the hand-over from the download to the app is seamless.
+        // The same shop shutter as index.html's boot screen, so the hand-over from the download to the app is seamless.
         <div className="grid min-h-dvh place-items-center">
           <BrandLoader />
         </div>

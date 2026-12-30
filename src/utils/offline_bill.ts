@@ -51,6 +51,7 @@ export default function offlineBill(data: FieldValues, clientId: string, number:
     deliveryFee: data.deliveryFee,
     paymentMethod: data.paymentMethod,
     paymentStatus: owed > 0 ? 'khata' : 'paid',
+    khataPaid: data.paymentStatus === 'khata' ? data.paidNow - paidNow || undefined : undefined,
     payments: owed > 0 && paidNow > 0 ? [{ method: data.paymentMethod, amount: paidNow }, { method: 'khata', amount: owed }] : undefined,
     area: data.area,
     address: data.address,

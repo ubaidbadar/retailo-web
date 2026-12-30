@@ -37,25 +37,32 @@
     </script>
 
     <!-- The boot screen below, shown until the app has downloaded. Colors are the canvas and primary tokens of src/index.css;
-         the awning lifts and settles. It fades in late, so a fast load never flashes it. -->
+         the shop shutter rolls up and down. It fades in late, so a fast load never flashes it. -->
     <style>
       .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #F6F7F9; animation: boot-in 300ms 400ms both; }
       [data-mode='paper'] .boot { background: #F5EFE2; }
       [data-mode='dark'] .boot { background: #0B0F19; }
-      .boot-lid { transform-box: fill-box; transform-origin: 100% 100%; animation: boot-lid 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .boot-shutter { animation: boot-shutter 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
       @keyframes boot-in { from { opacity: 0; } }
-      @keyframes boot-lid { 0%, 55%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(4deg); } }
-      @media (prefers-reduced-motion: reduce) { .boot, .boot-lid { animation: none; } }
+      @keyframes boot-shutter { 0%, 12%, 100% { transform: none; } 48%, 82% { transform: translateY(-10.5px); } }
+      @media (prefers-reduced-motion: reduce) { .boot, .boot-shutter { animation: none; } }
     </style>
   </head>
   <body>
     <div id="root">
       <div class="boot" role="status" aria-label="Loading %VITE_APP_NAME%">
         <svg viewBox="0 0 40 40" width="96" height="96" aria-hidden="true">
+          <clipPath id="boot-front"><rect x="9" y="22" width="22" height="10" rx="1.5" /></clipPath>
           <rect width="40" height="40" rx="10" fill="#4F46E5" />
           <g fill="#FFFFFF">
-            <g class="boot-lid"><path d="M10.5 8h19a1.5 1.5 0 0 1 1.4 1L34 16.5a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0L9.1 9a1.5 1.5 0 0 1 1.4-1z" /></g>
+            <path d="M10.5 8h19a1.5 1.5 0 0 1 1.4 1L34 16.5a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0a3.5 3.5 0 0 1-7 0L9.1 9a1.5 1.5 0 0 1 1.4-1z" />
             <path fill-rule="evenodd" d="M9 22h22v8.5a1.5 1.5 0 0 1-1.5 1.5h-19A1.5 1.5 0 0 1 9 30.5zM12.5 24.5v4h7v-4zM22.5 24.5V32h5v-7.5z" />
+          </g>
+          <g clip-path="url(#boot-front)">
+            <g class="boot-shutter" transform="translate(0 -10.5)">
+              <rect x="9" y="22" width="22" height="10" fill="#FFFFFF" />
+              <path d="M11 24h18M11 26h18M11 28h18M11 30h18" stroke="#4F46E5" stroke-width="0.7" />
+            </g>
           </g>
         </svg>
       </div>

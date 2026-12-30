@@ -19,7 +19,8 @@ interface CartLineProps {
 /** One line of the bill. A bargained price belongs to this bill only, never to the product. */
 export default function CartLine({ line, onQty, onPrice, canChangePrice }: CartLineProps) {
   const short = line.stock !== undefined && line.qty > line.stock;
-  const belowCost = line.cost !== undefined && line.price < line.cost;
+  const noPrice = !(line.price > 0);
+  const belowCost = !noPrice && line.cost !== undefined && line.price < line.cost;
   return (
     <li className="flex min-w-0 flex-col gap-2 py-3">
       <div className="flex justify-between gap-3">
@@ -47,10 +48,11 @@ export default function CartLine({ line, onQty, onPrice, canChangePrice }: CartL
         )}
         <QtyStepper itemId={line.key} name={line.name} qty={line.qty} unit={line.unit} onChange={onQty} />
       </div>
-      {(line.newItem || short || belowCost || line.priceOverridden) && (
+      {(line.newItem || short || noPrice || belowCost || line.priceOverridden) && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
           {line.newItem && <Badge variant="warning">New item</Badge>}
           {line.priceOverridden && <span>Usual price {formatRate(line.menuPrice)}</span>}
+          {noPrice && <span className="font-medium text-danger-700">Enter the price</span>}
           {belowCost && <span className="font-medium text-danger-700">Below its cost of {formatRate(line.cost!)}</span>}
           {short && <span className="font-medium text-warning-800">Only {formatQty(Math.max(line.stock!, 0), line.unit)} in stock</span>}
         </p>

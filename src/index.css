@@ -161,7 +161,7 @@
   --default-transition-duration: 150ms;
   --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);  /* panels and indicators that slide */
   --animate-pop-in: pop-in 140ms ease-out both;        /* menus */
-  --animate-lid: lid 1.6s var(--ease-emphasized) infinite; /* the loader's cloche lifting its lid (as index.html's boot screen) */
+  --animate-shutter: shutter 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; /* the loader's shop shutter rolling up and down (as index.html's boot screen) */
   --animate-fade-in-late: fade-in 300ms 400ms both;   /* loaders: a quick load never flashes them */
   --animate-new-order: new-order 1.4s ease-out 3;      /* a new order's card pulses a few times, then keeps its outline */
 }
@@ -337,9 +337,9 @@
 @keyframes pop-in {
   from { opacity: 0; scale: 0.97; }
 }
-@keyframes lid {
-  0%, 55%, 100% { transform: none; }
-  25% { transform: translateY(-2px) rotate(12deg); }
+@keyframes shutter {
+  0%, 12%, 100% { transform: none; }
+  48%, 82% { transform: translateY(-10.5px); }
 }
 @keyframes fade-in {
   from { opacity: 0; }

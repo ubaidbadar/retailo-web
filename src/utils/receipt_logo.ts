@@ -1,4 +1,4 @@
-import assetUrl from './asset_url';
+import apiOrigin from '../constants/api_origin';
 import isDesktop from './is_desktop';
 import offlineDb from './offline_db';
 import { invoke } from '@tauri-apps/api/core';
@@ -18,7 +18,7 @@ export default async function receiptLogo(url: unknown, restaurantId: string): P
       return Array.from(data, char => char.charCodeAt(0));
     } catch { return; }
   }
-  const source = assetUrl(url) ?? url;
+  const source = url.startsWith('/uploads/') ? apiOrigin + url : url;
   if (!source.startsWith('https://')) return;
   const key = 'receipt-logo:' + restaurantId + ':' + source;
   try {

@@ -3,6 +3,7 @@ import { useWatch } from 'react-hook-form';
 import CategoryChips from '../../../components/category_chips';
 import SearchInput from '../../../components/search_input';
 import ALL_CATEGORIES from '../../../constants/all_categories';
+import useScanner, { typeInto } from '../../../hooks/useScanner';
 import type CartItem from '../../../types/cart_item';
 import type FormComponentProps from '../../../types/form_component_props';
 import type Menu from '../../../types/menu';
@@ -16,7 +17,8 @@ import ProductGrid from './product_grid';
 export default function PickerBody({ menu, ...props }: FormComponentProps & { menu: Menu }) {
   const [filter, setFilter] = useState({ search: '', category: ALL_CATEGORIES });
   const items: CartItem[] = useWatch({ control: props.control, name: 'items' }) ?? [];
-  const add = (item: CartItem) => props.setValue('items', addToCart(items, item), { shouldDirty: true, shouldValidate: true });
+  // Added to the bill as it is this instant: a scan may have just put back a price it had typed over.
+  const add = (item: CartItem) => props.setValue('items', addToCart((props.watch('items') as CartItem[] | undefined) ?? [], item), { shouldDirty: true, shouldValidate: true });
 
   // A scanner types the code and presses Enter: the product goes on the bill and the box is ready for the next one.
   const scan = (text: string) => {
@@ -29,6 +31,18 @@ export default function PickerBody({ menu, ...props }: FormComponentProps & { me
     setFilter((current) => ({ ...current, search: '' }));
     return true;
   };
+
+  // Wherever the focus is: on the product tapped last, in a price, or nowhere after a saved bill.
+  useScanner((code) => {
+    const open = [...document.querySelectorAll('[role="dialog"]')].at(-1);
+    // The bill's own sheet (phones) takes scans too; any other window is in the middle of something.
+    if (open && !open.querySelector('[data-bill]')) return void toast.info('Close this window first, then scan again');
+    const box = document.querySelector<HTMLInputElement>('[data-search]');
+    const added = scan(code);
+    if (!added && !/^\d{6,}$/.test(code)) toast.warning(`No product has the barcode ${code}`);
+    // An unknown code goes in the search box, which offers to add it.
+    if (box && (box.value || !added)) typeInto(box, added ? '' : code);
+  });
 
   return (
     <section className="flex flex-col gap-3">

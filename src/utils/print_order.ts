@@ -105,7 +105,7 @@ export function buildPrintHtml(order: Order, width: 32 | 48 = 48, override?: Rec
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${token}</title><style>${css}</style></head><body class="${classes}">${content}</body></html>`;
 
   const { logo, restaurant, phone, footer, showVerificationQr } = receiptHeader;
-  const source = logo?.startsWith('/uploads/') ? (apiOrigin || location.origin) + logo : logo;
+  const source = logo?.startsWith('/uploads/') ? `${apiOrigin || location.origin}${logo}?v=2` : logo;
   const header = `<header class="header">
     ${source ? `<div class="brand-mark"><img class="logo" src="${escape(source)}" alt=""></div>` : ''}
     <div class="brand-info">
@@ -157,6 +157,7 @@ export function buildPrintHtml(order: Order, width: 32 | 48 = 48, override?: Rec
         ${totalsRows}
         <div class="total-row"><span class="total-label">TOTAL</span><span class="total-value mono">${formatRs(order.total)}</span></div>
         ${order.status !== 'cancelled' ? paymentBreakdown(order.payments).map(part => summary(escape(part.label), part.value)).join('') : ''}
+        ${order.khataPaid && order.status !== 'cancelled' ? summary('Also paid on khata', formatRs(order.khataPaid)) : ''}
         ${order.returnedTotal ? summary('Returned', '− ' + formatRs(order.returnedTotal)) : ''}
         ${stamp}${receiptStatus ? `<p class="status">${receiptStatus}</p>` : ''}
       </section>

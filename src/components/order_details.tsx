@@ -36,6 +36,7 @@ function receiptText(order: Order, storeName: string): string {
     ...(order.deliveryFee ? [`Delivery: ${formatRs(order.deliveryFee)}`] : []),
     `Total: ${formatRs(order.total)}`,
     paidText(order),
+    ...(order.khataPaid ? [`Also paid on khata: ${formatRs(order.khataPaid)}`] : []),
     ...(order.returnedTotal ? [`Returned: -${formatRs(order.returnedTotal)}`] : []),
     '',
     'Thank you!',
@@ -78,7 +79,7 @@ export default function OrderDetails({ order }: OrderDetailsProps) {
         <span>Total</span>
         <span className="tabular-nums">{formatRs(order.total)}</span>
       </p>
-      <p className="rounded-control bg-sunken px-3 py-2 text-sm text-body">{paidText(order)}</p>
+      <p className="rounded-control bg-sunken px-3 py-2 text-sm text-body">{[paidText(order), order.khataPaid && `Also paid on khata ${formatRs(order.khataPaid)}`].filter(Boolean).join(' · ')}</p>
       <ReturnsList returns={order.returns} />
       {customer?.phone && <WhatsAppLink phone={customer.phone} message={receiptText(order, storeName)}>Send receipt on WhatsApp</WhatsAppLink>}
     </div>

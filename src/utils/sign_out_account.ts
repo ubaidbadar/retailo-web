@@ -2,8 +2,10 @@ import authApi from '../config/auth_api';
 import useAuthStore from '../store/auth_store';
 import type DeviceSession from '../types/device_session';
 import toast from './toast';
+import { forgetDrafts } from './bill_draft';
 
 export async function signOutAccount(account: DeviceSession, onRevoked?: (token: string) => void) {
+  forgetDrafts(account.user.id);
   try {
     const { data } = await authApi.post('/multi-session/revoke', { sessionToken: account.session.token });
     const store = useAuthStore.getState();

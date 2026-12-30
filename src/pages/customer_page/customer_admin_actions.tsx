@@ -28,6 +28,7 @@ interface CustomerAdminActionsProps {
 export default function CustomerAdminActions({ customer, onCustomer }: CustomerAdminActionsProps) {
   const navigate = useNavigate();
   const workplace = useWorkplace();
+  const hasHistory = customer.orderCount > 0 || customer.khataBalance !== 0;
   const remove = () => {
     api
       .delete(`/customers/${customer._id}`)
@@ -65,7 +66,7 @@ export default function CustomerAdminActions({ customer, onCustomer }: CustomerA
           component={({ open: merge }) => (
             <AlertModal
               title={`Delete ${customer.name}?`}
-              description={customer.orderCount ? 'This customer has bills, so they can only be merged into another record, not deleted.' : 'Only for a record saved by mistake. This cannot be undone.'}
+              description="Only for a record saved by mistake. This cannot be undone."
               confirmText="Delete"
               cancelText="Keep"
               onConfirm={remove}
@@ -76,7 +77,7 @@ export default function CustomerAdminActions({ customer, onCustomer }: CustomerA
                   ...(can(workplace, 'customers:delete')
                     ? [
                         { label: 'Merge a duplicate', icon: Merge, onClick: merge },
-                        { label: 'Delete', icon: Trash2, danger: true, onClick: confirmDelete },
+                        { label: 'Delete', icon: Trash2, danger: true, onClick: hasHistory ? () => toast.info(`${customer.name} has bills or khata, so they can only be merged into another record, not deleted`) : confirmDelete },
                       ]
                     : []),
                 ];
