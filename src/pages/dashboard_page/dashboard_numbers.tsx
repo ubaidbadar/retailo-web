@@ -53,7 +53,7 @@ export default function DashboardNumbers({ from, to }: DashboardNumbersProps) {
           <StatCard label="Low or out of stock" value={stats.lowStock} hint={stats.lowStock === 1 ? 'product' : 'products'} />
         </Link>
         {stats.stockValue !== undefined && (
-          <Link to={stats.uncosted ? '/products?show=finish' : '/products'} className={linkedStat}>
+          <Link to="/products" className={linkedStat}>
             <StatCard label="Stock is worth" value={formatRs(stats.stockValue)} hint={stats.uncosted ? `${stats.uncosted} without a cost` : 'At what it cost'} />
           </Link>
         )}

@@ -13,11 +13,8 @@ const sizeRow = z.object({
   _id: z.string().optional(),
   name: z.string().trim().max(90),
   price,
-  /** Only on the form of people who may see costs. */
-  cost: rateField.optional(),
   /** Only for a size that is new. */
   stock: qtyField.optional(),
-  minStock: qtyField.default(0),
   barcode: z.string().trim().max(60).optional(),
 });
 
@@ -64,10 +61,7 @@ const inColours = z
         key: z.string().optional(),
         name: z.string().trim().max(20),
         price,
-        cost: rateField.optional(),
-        minStock: qtyField.default(0),
         wasPrice: z.number().optional(),
-        wasMinStock: z.number().optional(),
       }),
     ),
     colours: z.array(z.object({ key: z.string().optional(), code: z.string().trim().max(20, 'Use a shorter code'), colour: z.string().trim().max(40, 'Use a shorter name') })),

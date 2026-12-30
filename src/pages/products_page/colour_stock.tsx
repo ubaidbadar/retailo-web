@@ -14,15 +14,15 @@ const colorOf = (size: MenuSize) => (size.stock === 0 && !size.minStock ? 'text-
 const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-ink' };
 
 /** What is on the shelf of every colour, a column for each size. The usual price is above; a colour with another shows it. */
-export default function ColourStock({ product }: { product: MenuItem }) {
-  const [search, setSearch] = useState('');
+export default function ColourStock({ product, colour: opened = '' }: { product: MenuItem; colour?: string }) {
+  const [search, setSearch] = useState(opened);
   const packs = packsOf(product);
   const colours = coloursOf(product);
   const shown = colours.filter((colour) => colour.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div className="flex flex-col gap-3">
-      {colours.length > LONG && <Input type="search" aria-label="Search colours" placeholder="Code or colour" value={search} onChange={(event) => setSearch(event.target.value)} />}
+      {(colours.length > LONG || opened) && <Input type="search" aria-label="Search colours" placeholder="Code or colour" value={search} onChange={(event) => setSearch(event.target.value)} />}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-xs text-muted">

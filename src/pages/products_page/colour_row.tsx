@@ -12,12 +12,11 @@ interface ColourRowProps extends Pick<FormComponentProps, 'register' | 'errors'>
   name: string;
   /** This colour's saved sizes, with their place in the form. */
   rows: { row: RowValues; at: number }[];
-  seesCost: boolean;
   onRemove: () => void;
 }
 
-/** One saved colour: its code and name, and, when asked for, a price, cost, low mark or barcode of its own. */
-export default function ColourRow({ index, name, rows, seesCost, onRemove, register, errors }: ColourRowProps) {
+/** One saved colour: its code and name, and, when asked for, a price or barcode of its own. */
+export default function ColourRow({ index, name, rows, onRemove, register, errors }: ColourRowProps) {
   const [open, setOpen] = useState(false);
   return (
     <li className="flex flex-col gap-2 py-3">
@@ -39,10 +38,8 @@ export default function ColourRow({ index, name, rows, seesCost, onRemove, regis
             {row.packKey && <p className="text-sm font-medium text-ink"><bdi>{row.packKey}</bdi></p>}
             <div className="grid grid-cols-2 gap-3">
               <Input label="Price (Rs)" inputMode="decimal" {...register(`rows.${at}.price`)} />
-              {seesCost && <Input label="Cost (Rs)" inputMode="decimal" {...register(`rows.${at}.cost`)} />}
-              <Input label="Low when it reaches" inputMode="decimal" placeholder="Not watched" {...register(`rows.${at}.minStock`)} />
+              <Input label="Barcode" placeholder="Optional" onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()} {...register(`rows.${at}.barcode`)} />
             </div>
-            <Input label="Barcode" placeholder="Scan or type it" onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()} {...register(`rows.${at}.barcode`)} />
           </div>
         ))}
     </li>

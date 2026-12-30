@@ -14,7 +14,7 @@ export default function ProfitCard({ sales, profit }: { sales: number; profit: N
         { label: 'Expenses', amount: profit.expenses, minus: true },
         { label: 'Profit', amount: profit.net, strong: true },
       ]}
-      note={profit.uncosted ? `${profit.uncosted === 1 ? 'A product was' : `${profit.uncosted} products were`} sold without a cost, so the real profit is lower. Enter the cost on the Products page under “To finish”; it counts from the next sale.` : undefined}
+      note={profit.uncosted ? `${profit.uncosted === 1 ? 'A product was' : `${profit.uncosted} products were`} sold without a cost, so the real profit is lower. The cost comes from Purchases: once a product is bought there, it counts from the next sale.` : undefined}
     />
   );
 }

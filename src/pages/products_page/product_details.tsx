@@ -22,6 +22,8 @@ import StockHistory from './stock_history';
 
 interface ProductDetailsProps {
   product: MenuItem;
+  /** The colour it was opened from: its line is shown first. */
+  colour?: string;
   categories: MenuCategory[];
   onSaved: (product: MenuItem) => void;
   onDeleted: (id: string) => void;
@@ -30,8 +32,10 @@ interface ProductDetailsProps {
 const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-ink' };
 
 /** One product: its sizes with price, cost and stock, what can be done with it, and its stock history. */
-export default function ProductDetails({ product, categories, onSaved, onDeleted }: ProductDetailsProps) {
-  const seesCost = useCan('menu:cost');
+export default function ProductDetails({ product, colour, categories, onSaved, onDeleted }: ProductDetailsProps) {
+  const canCost = useCan('menu:cost');
+  // Costs come from purchases: until the first one there is nothing to show.
+  const seesCost = canCost && product.sizes.some((size) => size.cost);
   const remove = () =>
     api
       .delete<{ hidden: boolean }>(`/menu/items/${product._id}`)
@@ -44,7 +48,8 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
+      <p className="-mt-2 text-sm text-muted">{[product.brand, categories.find((entry) => entry._id === product.categoryId)?.name].filter(Boolean).join(' · ')}</p>
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
         <Can permission="menu:update">
           <FormDrawer
             title="Edit product"
@@ -58,21 +63,9 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
         <Can permission="menu:stock">
           <CountStock product={product} onSaved={onSaved} />
         </Can>
-        {!product.hidden && (
-          <Can permission="menu:update">
-            <AlertModal
-              title={`Delete ${product.name}?`}
-              description="It can no longer be sold. If it was ever sold or bought, its bills and stock history are kept."
-              confirmText="Delete product"
-              cancelText="Keep it"
-              onConfirm={remove}
-              component={({ open }) => <Button variant="danger" icon={Trash2} onClick={open}>Delete</Button>}
-            />
-          </Can>
-        )}
       </div>
 
-      {hasColours(product) ? <ColourStock product={product} /> : <table className="w-full text-sm">
+      {hasColours(product) ? <ColourStock product={product} colour={colour} /> : <table className="w-full text-sm">
         <thead className="text-xs text-muted">
           <tr className="border-b border-border">
             <th scope="col" className="py-2 text-start font-medium">Size or colour</th>
@@ -88,7 +81,7 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
                 <bdi>{size.name || product.name}</bdi>
                 {size.barcode && <span className="block text-xs font-normal text-muted">{size.barcode}</span>}
               </th>
-              {seesCost && <td className="py-2.5 text-end tabular-nums whitespace-nowrap">{size.cost ? formatRate(size.cost) : <span className="text-warning-800">Not set</span>}</td>}
+              {seesCost && <td className="py-2.5 text-end tabular-nums whitespace-nowrap">{size.cost ? formatRate(size.cost) : <span className="text-muted">–</span>}</td>}
               <td className="py-2.5 ps-2 text-end tabular-nums whitespace-nowrap text-ink">{formatRate(size.price)}</td>
               <td className={`py-2.5 ps-2 text-end font-semibold tabular-nums whitespace-nowrap ${colors[sizeState(size)]}`}>{formatQty(size.stock, product.unit)}</td>
             </tr>
@@ -101,6 +94,19 @@ export default function ProductDetails({ product, categories, onSaved, onDeleted
         {/* Asked again after a count or an edit. */}
         <StockHistory key={product.sizes.map((size) => size.stock).join()} product={product} />
       </section>
+
+      {!product.hidden && (
+        <Can permission="menu:update">
+          <AlertModal
+            title={`Delete ${product.name}?`}
+            description="It can no longer be sold. If it was ever sold or bought, its bills and stock history are kept."
+            confirmText="Delete product"
+            cancelText="Keep it"
+            onConfirm={remove}
+            component={({ open }) => <Button variant="danger" icon={Trash2} className="self-start" onClick={open}>Delete</Button>}
+          />
+        </Can>
+      )}
     </div>
   );
 }

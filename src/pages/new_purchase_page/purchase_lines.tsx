@@ -52,7 +52,7 @@ export default function PurchaseLines({ menu, onAdded, control, register, errors
         <FormDrawer
           title="Add product"
           schema={productSchema}
-          defaultValues={newProductValues('', true)}
+          defaultValues={newProductValues('')}
           submitLabel="Save and add to the purchase"
           onSave={(values) =>
             api.post<MenuItem>('/menu/items', values).then((res) => {

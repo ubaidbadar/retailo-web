@@ -1,10 +1,8 @@
 import type MenuItem from '../../types/menu_item';
 import { coloursOf, hasColours, packsOf } from '../../utils/colours';
 
-const text = (value: number | undefined) => (value ? String(value) : '');
-
 /** An empty form. */
-export const newProductValues = (categoryId: string, seesCost: boolean) => ({
+export const newProductValues = (categoryId: string) => ({
   name: '',
   brand: '',
   unit: 'pc',
@@ -12,8 +10,8 @@ export const newProductValues = (categoryId: string, seesCost: boolean) => ({
   hidden: false,
   categoryId,
   byColour: false,
-  sizes: [{ name: '', price: '', stock: '', minStock: '', barcode: '', ...(seesCost && { cost: '' }) }],
-  packs: [{ name: '', price: '', minStock: '', ...(seesCost && { cost: '' }) }],
+  sizes: [{ name: '', price: '', stock: '', barcode: '' }],
+  packs: [{ name: '', price: '' }],
   colours: [],
   newColours: '',
   rows: [],
@@ -33,22 +31,11 @@ export default function productFormValues(product: MenuItem) {
     byColour,
     ...(byColour
       ? {
-          packs: packsOf(product).map((pack) => ({ key: pack.name, name: pack.name, price: String(pack.price), minStock: text(pack.minStock), wasPrice: pack.price, wasMinStock: pack.minStock, uncosted: pack.uncosted, ...(pack.uncosted && { cost: '' }) })),
+          packs: packsOf(product).map((pack) => ({ key: pack.name, name: pack.name, price: String(pack.price), wasPrice: pack.price })),
           colours: coloursOf(product).map(({ key, code, colour, name }) => ({ key, code, colour: code || colour ? colour : name })),
           newColours: '',
-          rows: coloursOf(product).flatMap(({ key, sizes }) =>
-            sizes.map((size) => ({ _id: size._id, colourKey: key, packKey: size.pack ?? '', price: String(size.price), minStock: text(size.minStock), barcode: size.barcode ?? '', ...(size.cost !== undefined && { cost: text(size.cost), wasCost: size.cost }) })),
-          ),
+          rows: coloursOf(product).flatMap(({ key, sizes }) => sizes.map((size) => ({ _id: size._id, colourKey: key, packKey: size.pack ?? '', price: String(size.price), barcode: size.barcode ?? '' }))),
         }
-      : {
-          sizes: product.sizes.map((size) => ({
-            _id: size._id,
-            name: size.name,
-            price: String(size.price),
-            minStock: text(size.minStock),
-            barcode: size.barcode ?? '',
-            ...(size.cost !== undefined && { cost: text(size.cost) }),
-          })),
-        }),
+      : { sizes: product.sizes.map((size) => ({ _id: size._id, name: size.name, price: String(size.price), barcode: size.barcode ?? '' })) }),
   };
 }

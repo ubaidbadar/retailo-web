@@ -1,65 +1,76 @@
-import { Package } from 'lucide-react';
+import productTitle from '@shared/product_title';
+import { colourName } from '@shared/size_name';
 import Photo from '../../components/photo';
-import useCan from '../../hooks/useCan';
 import type MenuCategory from '../../types/menu_category';
 import type MenuItem from '../../types/menu_item';
 import type MenuSize from '../../types/menu_size';
-import Badge from '../../ui/badge';
 import Drawer from '../../ui/drawer/modal';
-import { colourName } from '@shared/size_name';
 import { hasColours, sizesLabel } from '../../utils/colours';
 import formatQty from '../../utils/format_qty';
-import needsCost from '../../utils/needs_cost';
 import priceRange from '../../utils/price_range';
+import { sizesInStock, type StockLine } from '../../utils/stock_lines';
 import stockState, { sizeState } from '../../utils/stock_state';
 import ProductDetails from './product_details';
 
 interface ProductRowProps {
-  product: MenuItem;
+  line: StockLine;
   categories: MenuCategory[];
   onSaved: (product: MenuItem) => void;
   onDeleted: (id: string) => void;
 }
 
-/** "407 Large": short enough for a badge. */
-const lowName = (size: MenuSize) => [size.code || colourName(size), size.pack].filter(Boolean).join(' ') || size.name;
+/** Every row is this high, for the virtual list: a name of two lines, what it is, and its price. */
+export const ROW_HEIGHT = 100;
 
-/** One product in the list: name, category, price and what is on the shelf. A tap opens it. */
-export default function ProductRow({ product, categories, onSaved, onDeleted }: ProductRowProps) {
-  const seesCost = useCan('menu:cost');
-  const state = stockState(product);
-  const stock = product.sizes.reduce((sum, size) => sum + size.stock, 0);
+/** "407 Large": short enough for its corner. */
+const shortName = (size: MenuSize) => [size.code || colourName(size), size.pack].filter(Boolean).join(' ') || size.name;
+
+/** What stands under the number on the shelf. */
+function stockNote({ product, sizes, colour }: StockLine) {
+  const state = stockState({ sizes });
+  if (product.hidden) return 'not sold';
+  if (state === 'out') return 'out of stock';
+  if (state === 'ok') return `${product.unit} in stock`;
   // Of several sizes the total says little when only one ran out: name it, or count them.
-  const short = product.sizes.filter((size) => size.minStock > 0 && sizeState(size) !== 'ok');
-  const low = product.sizes.length > 1 ? (short.length === 1 ? `${lowName(short[0]!)} low` : `${short.length} ${hasColours(product) ? 'colours' : 'sizes'} low`) : `Low · ${formatQty(stock, product.unit)}`;
-  const details = [product.brand, categories.find((entry) => entry._id === product.categoryId)?.name, sizesLabel(product)].filter(Boolean).join(' · ');
+  const short = sizes.filter((size) => size.minStock > 0 && sizeState(size) !== 'ok');
+  if (sizes.length === 1) return 'running low';
+  if (short.length === 1) return `${(colour && short[0]!.pack) || shortName(short[0]!)} low`;
+  return `${short.length} ${hasColours(product) && !colour ? 'colours' : 'sizes'} low`;
+}
 
+const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-muted' };
+
+/**
+ * One product in the list: what it is and its price, and what is on the shelf. For one colour of it, what is left of each
+ * size takes the place of the price. A tap opens the product.
+ */
+export default function ProductRow({ line, categories, onSaved, onDeleted }: ProductRowProps) {
+  const { product, colour, sizes } = line;
+  const state = product.hidden ? 'ok' : stockState({ sizes });
+  const stock = sizes.reduce((sum, size) => sum + size.stock, 0);
   return (
     <Drawer
       title={product.name}
       component={({ open }) => (
-        <button type="button" onClick={open} className={`flex h-18 w-full cursor-pointer items-center gap-3 rounded-card px-3 text-start shadow-card -outline-offset-2 hover:bg-sunken ${product.hidden ? 'bg-sunken' : 'bg-surface'}`}>
-          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-small bg-sunken">
-            {product.photo ? <Photo src={product.photo} sizes={product.photoSizes} shownAt="48px" className="size-full object-cover" /> : <Package size={20} className="text-subtle" aria-hidden="true" />}
-          </span>
+        <button type="button" onClick={open} style={{ blockSize: ROW_HEIGHT }} className={`flex w-full cursor-pointer items-center gap-3 border-b border-border px-3.5 text-start -outline-offset-2 hover:bg-sunken ${product.hidden ? 'bg-sunken' : 'bg-surface'}`}>
+          {product.photo && (
+            <span className="size-12 shrink-0 overflow-hidden rounded-small bg-sunken">
+              <Photo src={product.photo} sizes={product.photoSizes} shownAt="48px" className="size-full object-cover" />
+            </span>
+          )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium text-ink"><bdi>{product.name}</bdi></span>
-            <span className="block truncate text-sm text-muted">{details}</span>
+            <span className="line-clamp-2 leading-5 font-semibold text-ink"><bdi>{colour?.name ?? product.name}</bdi></span>
+            <span className="block truncate text-sm leading-5 text-muted">{colour ? productTitle(product) : [product.brand, sizesLabel(product)].filter(Boolean).join(' · ')}</span>
+            <span className="block truncate text-sm leading-5 font-medium tabular-nums text-ink">{(colour && sizesInStock(line, formatQty)) || priceRange(sizes)}</span>
           </span>
-          <span className="flex shrink-0 flex-col items-end gap-1">
-            <span className="text-sm font-semibold tabular-nums text-ink">{priceRange(product.sizes)}</span>
-            {product.hidden ? (
-              <Badge variant="neutral">Not sold</Badge>
-            ) : seesCost && needsCost(product) ? (
-              <Badge variant="warning">Needs cost</Badge>
-            ) : (
-              <Badge variant={state === 'out' ? 'error' : state === 'low' ? 'warning' : 'neutral'}>{state === 'low' ? low : formatQty(stock, product.unit)}</Badge>
-            )}
+          <span className="max-w-28 shrink-0 text-end">
+            <span className={`block text-lg leading-6 font-semibold tabular-nums ${state === 'out' ? colors.out : 'text-ink'}`}>{formatQty(stock)}</span>
+            <span className={`block text-xs leading-4 ${colors[state]}`}>{stockNote(line)}</span>
           </span>
         </button>
       )}
     >
-      <ProductDetails product={product} categories={categories} onSaved={onSaved} onDeleted={onDeleted} />
+      <ProductDetails product={product} colour={colour?.name} categories={categories} onSaved={onSaved} onDeleted={onDeleted} />
     </Drawer>
   );
 }

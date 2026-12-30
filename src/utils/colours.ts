@@ -12,13 +12,10 @@ export interface Colour {
   sizes: MenuSize[];
 }
 
-/** One pack (Large, Gallon) with what most colours of it cost and sell for. A product without packs has one, unnamed. */
+/** One pack (Large, Gallon) with what most colours of it sell for. A product without packs has one, unnamed. */
 export interface Pack {
   name: string;
   price: number;
-  minStock: number;
-  /** Some colour of it has no cost yet. */
-  uncosted: boolean;
 }
 
 /** Does it come in colours or codes, rather than only in sizes? */
@@ -48,7 +45,7 @@ export function packsOf(product: Pick<MenuItem, 'sizes'>): Pack[] {
   const names = [...new Set(product.sizes.map((size) => size.pack ?? ''))];
   return names.map((name) => {
     const sizes = product.sizes.filter((size) => (size.pack ?? '') === name);
-    return { name, price: usual(sizes.map((size) => size.price)), minStock: usual(sizes.map((size) => size.minStock)), uncosted: sizes.some((size) => size.cost === 0) };
+    return { name, price: usual(sizes.map((size) => size.price)) };
   });
 }
 

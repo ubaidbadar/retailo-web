@@ -34,6 +34,8 @@ export const bestSize = (product: MenuItem, search: string) => sizesByFit(produc
  */
 export default function findProducts({ categories, items }: Pick<Menu, 'categories' | 'items'>, search: string, categoryId: string): MenuItem[] {
   const wanted = words(plain(search));
+  // Barcodes are matched as they were typed: "1/2" and "2x4" are read in names only.
+  const typed = words(search);
   const names = new Map(categories.map((category) => [category._id, category.name]));
   return items
     .filter((item) => categoryId === ALL_CATEGORIES || item.categoryId === categoryId)
@@ -41,8 +43,9 @@ export default function findProducts({ categories, items }: Pick<Menu, 'categori
       if (!wanted.length) return { item, score: 0 };
       const name = plain(item.name);
       const rest = plain([item.brand, names.get(item.categoryId), item.sizes.map((size) => size.name).join(' ')].filter(Boolean).join(' '));
-      const codes = item.sizes.map((size) => size.barcode ?? '');
-      const fits = wanted.every((word) => has(name, word) || has(rest, word) || codes.some((code) => code && code.startsWith(word)));
+      const codes = item.sizes.flatMap((size) => size.barcode?.toLowerCase() ?? []);
+      const byCode = (word: string) => codes.some((code) => code.startsWith(word));
+      const fits = typed.every(byCode) || wanted.every((word) => has(name, word) || has(rest, word) || byCode(word));
       return { item, score: fits ? 1 + wanted.filter((word) => has(name, word)).length : -1 };
     })
     .filter(({ score }) => score >= 0)
