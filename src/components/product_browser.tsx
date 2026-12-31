@@ -2,6 +2,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ALL_CATEGORIES from '../constants/all_categories';
 import useBreakpoint from '../hooks/useBreakpoint';
+import useStickyTop from '../hooks/useStickyTop';
 import type MenuCategory from '../types/menu_category';
 import type MenuItem from '../types/menu_item';
 import Button from '../ui/button';
@@ -27,6 +28,16 @@ interface ProductBrowserProps extends Omit<FilterGroupsProps, 'category'> {
   children: ReactNode;
 }
 
+/** Beside the list on a computer. The page has one scroll, for the filters and the products together. */
+function FilterColumn({ children }: { children: ReactNode }) {
+  const { ref, top } = useStickyTop<HTMLElement>();
+  return (
+    <aside ref={ref} aria-label="Filters" className="sticky" style={{ top }}>
+      {children}
+    </aside>
+  );
+}
+
 /**
  * The products with everything that narrows them in one place, the same on the Products page and the counter: a column at
  * the start on a computer; on a phone the categories stay one tap away and the rest is behind the button by the search.
@@ -50,7 +61,7 @@ export default function ProductBrowser({ search, categories, items, category, on
     const counted = (id: string) => items.filter((item) => item.categoryId === id).length;
     return (
       <div className="grid grid-cols-[12rem_minmax(0,1fr)] items-start gap-5 xl:gap-6">
-        <aside aria-label="Filters" className="sticky top-5 -ms-3 max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain ps-3">
+        <FilterColumn>
           <FilterGroup label="Category" action={editCategories?.(true)}>
             <PickList
               name="category"
@@ -60,7 +71,7 @@ export default function ProductBrowser({ search, categories, items, category, on
             />
           </FilterGroup>
           <FilterGroups key={category} {...props} />
-        </aside>
+        </FilterColumn>
         <div className="flex min-w-0 flex-col gap-2">
           {/* Stays in reach on a long list. */}
           <div className="sticky top-0 z-10 -mx-1 -my-2 bg-canvas px-1 py-2">{search}</div>

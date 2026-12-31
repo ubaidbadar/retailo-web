@@ -5,6 +5,7 @@ import ProductBrowser from '../../components/product_browser';
 import SearchInput from '../../components/search_input';
 import VirtualList from '../../components/virtual_list';
 import ALL_CATEGORIES from '../../constants/all_categories';
+import useBreakpoint from '../../hooks/useBreakpoint';
 import useCan from '../../hooks/useCan';
 import type Menu from '../../types/menu';
 import { activeFilters } from '../../utils/category_filters';
@@ -16,7 +17,7 @@ import stockState from '../../utils/stock_state';
 import upsertById from '../../utils/upsert_by_id';
 import withParam from '../../utils/with_param';
 import EditCategories from './edit_categories';
-import ProductRow, { ROW_HEIGHT } from './product_row';
+import ProductRow, { rowHeight } from './product_row';
 
 interface ProductListProps {
   menu: Menu;
@@ -33,6 +34,9 @@ const BETWEEN = '|';
 export default function ProductList({ menu, onUpdate }: ProductListProps) {
   const [params, setParams] = useSearchParams();
   const canEdit = useCan('menu:update');
+  const { lg: wide } = useBreakpoint();
+  /** No stock and no mark anywhere: the shop has not started with stock. */
+  const uncounted = menu.items.every((item) => item.sizes.every((size) => size.stock === 0 && !size.minStock));
   const search = params.get('q') ?? '';
   const category = params.get('cat') ?? startCategory(menu);
   const show = params.get('show') ?? 'sold';
@@ -56,7 +60,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
     filters.colour || filters.size
       ? stockLines([...first, ...others, ...last], filters, searched)
       : [...stockLines(first, filters, searched), ...wholeProducts(others, filters), ...stockLines(last, filters, searched)];
-  const short = show === 'hidden' ? [] : all.filter((line) => stockState(line) !== 'ok');
+  const short = show === 'hidden' || uncounted ? [] : all.filter((line) => stockState(line) !== 'ok');
   const shown = show === 'low' ? short : all;
   const notSold = menu.items.filter((item) => item.hidden && (category === ALL_CATEGORIES || item.categoryId === category)).length;
   const count = `${shown.length} ${inLines ? 'item' : 'product'}${shown.length === 1 ? '' : 's'}`;
@@ -105,7 +109,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
       }}
       onClear={() => start(category, 'sold')}
       count={count}
-      detail={inLines ? `${formatQty(inStock)} in stock` : undefined}
+      detail={uncounted ? 'Stock is not counted yet' : inLines ? `${formatQty(inStock)} in stock` : undefined}
     >
       {shown.length === 0 ? (
         <EmptyState icon={Package} title="No products here" text={menu.items.length ? 'Try another search or category.' : 'Add your first product to start selling.'} />
@@ -114,11 +118,13 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
           <VirtualList
             label="Products"
             items={shown}
-            rowHeight={ROW_HEIGHT}
+            rowHeight={rowHeight(wide)}
             renderRow={(line) => (
               <ProductRow
                 line={line}
                 categories={menu.categories}
+                wide={wide}
+                uncounted={uncounted}
                 onSaved={(saved) => onUpdate({ items: upsertById(menu.items, saved) })}
                 onDeleted={(id) => onUpdate({ items: menu.items.filter((item) => item._id !== id) })}
               />
