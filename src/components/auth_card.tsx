@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
+import { Link } from 'react-router';
 import AUTH_HIGHLIGHTS from '../constants/auth_highlights';
 import AuthArt from '../icons/auth_art';
+import Button from '../ui/button';
 import BackButton from './back_button';
 import BrandMark from './brand_mark';
 
@@ -52,6 +54,9 @@ export default function AuthCard({ title, subtitle, children, footer, art, back 
             {children}
           </div>
           {footer && <p className="text-sm text-muted lg:text-center">{footer}</p>}
+          <Button as={Link} to="/privacy" variant="primaryLink" className="self-start text-sm lg:self-center">
+            Privacy policy
+          </Button>
         </div>
       </main>
     </div>

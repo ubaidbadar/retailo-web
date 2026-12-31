@@ -29,6 +29,7 @@ import OnboardingPage from './pages/onboarding_page';
 import OrdersPage from './pages/orders_page';
 import WhatsAppPage from './pages/whatsapp_page';
 import PosPage from './pages/pos_page';
+import PrivacyPage from './pages/privacy_page';
 import ResetPasswordPage from './pages/reset_password_page';
 import StoresPage from './pages/stores_page';
 import SettingsPage from './pages/settings_page';
@@ -51,6 +52,7 @@ const routes: RouteObject[] = [
   { path: 'verify-email', element: <VerifyEmailPage /> },
   { path: 'reset-password', element: <ResetPasswordPage /> },
   { path: 'pos', element: <PosPage /> },
+  { path: 'privacy', element: <PrivacyPage /> },
 
   // Sign-in pages are public unless this account is already signed in. ?add=1 deliberately allows account addition.
   {

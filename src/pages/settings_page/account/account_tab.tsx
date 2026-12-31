@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import Can from '../../../components/can';
+import Button from '../../../ui/button';
 import BrowserAlertsCard from './browser_alerts_card';
 import DeleteAccountCard from './delete_account_card';
 import LeaveCard from './leave_card';
@@ -20,6 +22,9 @@ export default function AccountTab() {
       <SessionsCard />
       <LeaveCard />
       <DeleteAccountCard />
+      <Button as={Link} to="/privacy" variant="primaryLink" className="self-start text-sm">
+        Privacy policy
+      </Button>
     </div>
   );
 }
