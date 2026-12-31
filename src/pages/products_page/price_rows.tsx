@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import type FormComponentProps from '../../types/form_component_props';
@@ -7,7 +7,7 @@ import IconButton from '../../ui/icon_button';
 import Input from '../../ui/input';
 import fieldError from '../../utils/field_error';
 
-const columns = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] gap-2';
+const columns = 'grid grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)_2rem] gap-2';
 
 interface PriceRowsProps extends Pick<FormComponentProps, 'control' | 'register' | 'errors'> {
   name: 'sizes' | 'packs';
@@ -36,16 +36,17 @@ export default function PriceRows({ name, sizeLabel, known, control, register, e
       <datalist id={listId}>{known.map((value) => <option key={value} value={value} />)}</datalist>
       {(fields as unknown as { fieldId: string }[]).map((field, index) => {
         const at = (key: string) => ({ ...register(`${name}.${index}.${key}`), error: fieldError(errors, `${name}.${index}.${key}`) });
-        const which = several ? ` ${index + 1}` : '';
+        /** Heard, not shown: the rows themselves say which is which. */
+        const spoken = (what: string) => (several ? `${what} ${index + 1}` : undefined);
         return (
           <div key={field.fieldId} className={`${columns} items-start`}>
-            <Input label={`${label}${which}`} dir="auto" list={listId} autoComplete="off" placeholder={several ? '' : 'Optional'} {...at('name')} />
-            <Input label={several ? `Price${which}` : 'Price (Rs)'} inputMode="decimal" required {...at('price')} />
-            {several && <IconButton type="button" icon={X} className="w-8!" aria-label={`Remove ${label.toLowerCase()} ${index + 1}`} onClick={() => remove(index)} />}
+            <Input label={label} aria-label={spoken(label)} dir="auto" list={listId} autoComplete="off" placeholder={several ? '' : 'Optional'} {...at('name')} />
+            <Input label="Price (Rs)" aria-label={spoken('Price')} inputMode="decimal" required {...at('price')} />
+            {several && <IconButton type="button" icon={Trash2} className="w-8!" aria-label={`Remove ${label.toLowerCase()} ${index + 1}`} onClick={() => remove(index)} />}
           </div>
         );
       })}
-      <Button type="button" variant="ghost" size="sm" icon={Plus} className="self-start" onClick={() => append({ name: '', price: '', ...(name === 'sizes' && { stock: '', barcode: '' }) })}>
+      <Button type="button" variant="ghost" size="sm" icon={Plus} className="-ms-3 self-start" onClick={() => append({ name: '', price: '', ...(name === 'sizes' && { stock: '', barcode: '' }) })}>
         Add another {label.toLowerCase()}
       </Button>
     </fieldset>

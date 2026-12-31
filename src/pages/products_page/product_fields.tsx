@@ -62,7 +62,7 @@ export default function ProductFields({ categories, isNew = false, ...form }: Fo
       {isNew && (colourLabel || byColour) && <Toggle label={!colourLabel || colourLabel === 'Colour' ? 'Comes in colours or codes' : `Comes in more than one ${colourLabel.toLowerCase()}`} {...register('byColour')} />}
       <PriceRows key={byColour ? 'packs' : 'sizes'} name={byColour ? 'packs' : 'sizes'} sizeLabel={category ? labelOf(category, 'size') : 'Size'} known={knownValues(items, categoryId, 'size')} control={control} register={register} errors={errors} />
       {byColour && <ColourFields {...form} label={!colourLabel || colourLabel === 'Colour' ? undefined : colourLabel} />}
-      <Button type="button" variant="ghost" size="sm" icon={more ? ChevronUp : ChevronDown} aria-expanded={more} className="self-start" onClick={() => setOpen(!more)}>
+      <Button type="button" variant="ghost" size="sm" icon={more ? ChevronUp : ChevronDown} aria-expanded={more} className="-ms-3 self-start" onClick={() => setOpen(!more)}>
         More details
       </Button>
       {more && (
