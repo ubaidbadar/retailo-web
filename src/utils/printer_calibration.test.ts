@@ -41,6 +41,19 @@ describe('per-printer thermal calibration', () => {
     expect(calibratedReceiptHtml(html, { ...defaults, darkerText: false })).not.toContain('color:#000');
     expect(calibratedReceiptHtml(html)).toBe(html);
   });
+
+  it('spends roll paper on the receipt only, and leaves sheets as designed', () => {
+    const html = '<html><head></head><body class="professional"><article class="receipt">Total</article></body></html>';
+    const edges = (calibration: Parameters<typeof calibratedReceiptHtml>[1]) => {
+      const doc = new DOMParser().parseFromString(calibratedReceiptHtml(html, calibration), 'text/html');
+      return doc.getElementById('store-printer-calibration')!.textContent!.match(/body[.\w]* \.receipt \{[^}]*\}/g);
+    };
+    const defaults = loadPrinterCalibration('branch', 'office');
+    const roll = { ...defaults, printableMm: 72 };
+    expect(edges(roll)).toEqual(['body .receipt { padding-top:max(0mm, calc(1mm + 0mm)) !important; padding-bottom:2mm !important }']);
+    expect(edges({ ...roll, margins: { top: -3, right: 0, bottom: 0, left: 0 } })![0]).toContain('calc(1mm + -3mm)');
+    expect(edges(defaults)).toBeNull();
+  });
 });
 
 it('keeps negative top spacing local while respecting server changes and a local reset', () => {

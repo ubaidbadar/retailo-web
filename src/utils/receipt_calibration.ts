@@ -53,6 +53,9 @@ export const saveBrowserCalibration = (paper: '58' | '80', values: PrinterCalibr
 // print area on the roll. GDI already starts at the printable origin.
 export const defaultPrintWidth = (paper: 58 | 80) => paper === 58 ? 48 : 72;
 
+/** Blank paper kept above and below a receipt on a roll, in mm. */
+const ROLL_EDGE = { top: 1, bottom: 2 };
+
 export function calibratedReceiptHtml(html: string, calibration?: PrinterCalibration & { printableMm?: number; printableLeftMm?: number }, preview = false) {
   if (!calibration || html.includes('<style id="store-printer-calibration">')) return html;
   const { darkerText, printableMm: width, printableLeftMm } = calibration;
@@ -62,10 +65,16 @@ export function calibratedReceiptHtml(html: string, calibration?: PrinterCalibra
   // Padding is part of the measured body. The article carries only the
   // device insets in preview, since GDI starts at the printable origin.
   const extra = 'body { box-sizing:border-box; padding:' + padding + ' !important }';
-  // Trim only the template's own top padding. Never shift ink outside the printable area.
-  const trim = margins.top < 0 ? `
-    body.light .receipt { padding-top:max(0mm, calc(3.5mm + ${margins.top}mm)) !important }
-    body.professional .receipt { padding-top:max(0mm, calc(6mm + ${margins.top}mm)) !important }
+  // On a roll the printer leaves its own gap at the cutter, so the template's blank strips would only waste paper: a
+  // thin edge stays, a little more at the bottom so the cut never touches the last line. Sheets keep the template's own.
+  // A negative top trims further, but never shifts ink outside the printable area.
+  const cutBack = Math.min(0, margins.top);
+  const edges = (top: number) => `padding-top:max(0mm, calc(${top}mm + ${cutBack}mm)) !important`;
+  const trim = width !== undefined ? `
+    body .receipt { ${edges(ROLL_EDGE.top)}; padding-bottom:${ROLL_EDGE.bottom}mm !important }
+  ` : cutBack ? `
+    body.light .receipt { ${edges(3.5)} }
+    body.professional .receipt { ${edges(6)} }
   ` : '';
   const insets = (paper: 58 | 80) => {
     const gap = Math.max(0, paper - (width ?? defaultPrintWidth(paper)));
