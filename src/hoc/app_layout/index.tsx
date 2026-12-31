@@ -30,7 +30,7 @@ function AppLayoutFrame({ lg, me, place }: { lg: boolean; me: ReturnType<typeof 
         id="main"
         className={`mx-auto w-full flex flex-col ${expandMain
           ? "h-dvh min-h-0 max-w-none overflow-hidden px-0 pt-0 pb-0"
-          : "min-h-dvh max-w-7xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 xl:px-8 xl:pt-8 xl:pb-12"
+          : `min-h-dvh ${location.pathname === '/products' ? 'max-w-[100rem]' : 'max-w-7xl'} px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 xl:px-8 xl:pt-8 xl:pb-12`
         }`}
       >
         {/* The wide counter screen keeps its bill over the right side. */}

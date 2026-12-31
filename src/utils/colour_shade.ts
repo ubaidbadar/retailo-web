@@ -1,5 +1,5 @@
 /** What the words in shade names look like. A guess for the eye, to find a colour faster; the maker's card decides. */
-const WORDS: Record<string, string> = {
+export const WORDS: Record<string, string> = {
   white: '#F7F6F1', ivory: '#F5EFDC', pearl: '#EFEAE0', lily: '#F6F4E8', cream: '#F6EBCB', almond: '#EBDCC3', milk: '#FAF6EA', snow: '#FBFCFC', cotton: '#F4F1EA', magnolia: '#F3E9DA', linen: '#EEE4D3', vanilla: '#F4E7C1',
   grey: '#9CA3AB', gray: '#9CA3AB', silver: '#C4C8CC', ash: '#B9BDBF', smoke: '#A9AEB1', slate: '#64707D', charcoal: '#41474D', stone: '#BDB4A3', cement: '#A8A7A2', steel: '#8A95A0', chrome: '#C9CED3', nickel: '#B8B5AC', graphite: '#4B4F54',
   black: '#1E1F22', ebony: '#2A2624', onyx: '#25272A',

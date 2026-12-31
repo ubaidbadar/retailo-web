@@ -3,9 +3,11 @@ import type { Colour } from '../utils/colours';
 import type MenuCategory from '../types/menu_category';
 import type MenuItem from '../types/menu_item';
 import activeRowClasses from '../constants/nav_row_classes';
+import Button from '../ui/button';
 import Checkbox from '../ui/checkbox';
 import Swatch from '../ui/swatch';
 import { activeFilters } from '../utils/category_filters';
+import { OTHER_COLOURS } from '../utils/colour_group';
 import { filterOptions, type ProductFilters } from '../utils/stock_lines';
 
 export interface FilterGroupsProps {
@@ -51,7 +53,10 @@ export function PickList({ name, options, value, onChange }: { name: string; opt
   ));
 }
 
-/** Several of a list. */
+/** So many of a long list are shown until all are asked for. */
+const SHORT = 6;
+
+/** Several of a list. Of a long one the ones with most products come first to hand. */
 function TickList({ options, picked, swatches, onChange }: { swatches: boolean; options: { value: string; count: number }[]; picked: string[]; onChange: (values: string[]) => void }) {
   // A tick shows at once; the list and the address follow a moment later.
   const [ticked, setTicked] = useState(picked);
@@ -60,8 +65,15 @@ function TickList({ options, picked, swatches, onChange }: { swatches: boolean; 
     setKnown(picked.join('|'));
     setTicked(picked);
   }
-  return options.map(({ value, count }) => {
-    const on = ticked.some((entry) => same(entry, value));
+  const [all, setAll] = useState(false);
+  const isOn = (value: string) => ticked.some((entry) => same(entry, value));
+  // One more row than the button would take is no reason for a button.
+  const long = options.length > SHORT + 1;
+  const usual = new Set([...options].filter(({ value }) => value !== OTHER_COLOURS).sort((a, b) => b.count - a.count).slice(0, SHORT));
+  const shown = long && !all ? options.filter((option) => usual.has(option) || isOn(option.value)) : options;
+
+  const rows = shown.map(({ value, count }) => {
+    const on = isOn(value);
     const toggle = () => {
       const next = on ? ticked.filter((entry) => !same(entry, value)) : [...ticked, value];
       setTicked(next);
@@ -82,6 +94,17 @@ function TickList({ options, picked, swatches, onChange }: { swatches: boolean; 
       />
     );
   });
+
+  return (
+    <>
+      {rows}
+      {long && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAll(!all)}>
+          {all ? 'Show fewer' : `Show all ${options.length}`}
+        </Button>
+      )}
+    </>
+  );
 }
 
 /** What a list of products can be narrowed by: the category's own filters, only those that tell its products apart. */
