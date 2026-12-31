@@ -1,0 +1,389 @@
+From 8208388cccb29f4a9a5dafe2948634bea9200c52 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:32:18 +0500
+Subject: [PATCH] Products: one page scroll, shorter filters, quiet stock until
+ counted, more colour names
+
+---
+ src/components/filter_groups.tsx         | 29 +++++++++++++++++---
+ src/components/product_browser.tsx       | 15 +++++++++--
+ src/hoc/app_layout/index.tsx             |  2 +-
+ src/hooks/useStickyTop.ts                | 28 +++++++++++++++++++
+ src/pages/products_page/product_list.tsx | 14 +++++++---
+ src/pages/products_page/product_row.tsx  | 34 +++++++++++++++---------
+ src/utils/colour_group.test.ts           | 10 +++++++
+ src/utils/colour_group.ts                | 22 +++++++--------
+ src/utils/colour_shade.ts                |  2 +-
+ 9 files changed, 122 insertions(+), 34 deletions(-)
+ create mode 100644 src/hooks/useStickyTop.ts
+ create mode 100644 src/utils/colour_group.test.ts
+
+diff --git a/src/components/filter_groups.tsx b/src/components/filter_groups.tsx
+index a301255..90a9478 100644
+--- a/src/components/filter_groups.tsx
++++ b/src/components/filter_groups.tsx
+@@ -3,9 +3,11 @@ import type { Colour } from '../utils/colours';
+ import type MenuCategory from '../types/menu_category';
+ import type MenuItem from '../types/menu_item';
+ import activeRowClasses from '../constants/nav_row_classes';
++import Button from '../ui/button';
+ import Checkbox from '../ui/checkbox';
+ import Swatch from '../ui/swatch';
+ import { activeFilters } from '../utils/category_filters';
++import { OTHER_COLOURS } from '../utils/colour_group';
+ import { filterOptions, type ProductFilters } from '../utils/stock_lines';
+ 
+ export interface FilterGroupsProps {
+@@ -51,7 +53,10 @@ export function PickList({ name, options, value, onChange }: { name: string; opt
+   ));
+ }
+ 
+-/** Several of a list. */
++/** So many of a long list are shown until all are asked for. */
++const SHORT = 6;
++
++/** Several of a list. Of a long one the ones with most products come first to hand. */
+ function TickList({ options, picked, swatches, onChange }: { swatches: boolean; options: { value: string; count: number }[]; picked: string[]; onChange: (values: string[]) => void }) {
+   // A tick shows at once; the list and the address follow a moment later.
+   const [ticked, setTicked] = useState(picked);
+@@ -60,8 +65,15 @@ function TickList({ options, picked, swatches, onChange }: { swatches: boolean;
+     setKnown(picked.join('|'));
+     setTicked(picked);
+   }
+-  return options.map(({ value, count }) => {
+-    const on = ticked.some((entry) => same(entry, value));
++  const [all, setAll] = useState(false);
++  const isOn = (value: string) => ticked.some((entry) => same(entry, value));
++  // One more row than the button would take is no reason for a button.
++  const long = options.length > SHORT + 1;
++  const usual = new Set([...options].filter(({ value }) => value !== OTHER_COLOURS).sort((a, b) => b.count - a.count).slice(0, SHORT));
++  const shown = long && !all ? options.filter((option) => usual.has(option) || isOn(option.value)) : options;
++
++  const rows = shown.map(({ value, count }) => {
++    const on = isOn(value);
+     const toggle = () => {
+       const next = on ? ticked.filter((entry) => !same(entry, value)) : [...ticked, value];
+       setTicked(next);
+@@ -82,6 +94,17 @@ function TickList({ options, picked, swatches, onChange }: { swatches: boolean;
+       />
+     );
+   });
++
++  return (
++    <>
++      {rows}
++      {long && (
++        <Button type="button" variant="ghost" size="sm" onClick={() => setAll(!all)}>
++          {all ? 'Show fewer' : `Show all ${options.length}`}
++        </Button>
++      )}
++    </>
++  );
+ }
+ 
+ /** What a list of products can be narrowed by: the category's own filters, only those that tell its products apart. */
+diff --git a/src/components/product_browser.tsx b/src/components/product_browser.tsx
+index 0f340f9..38022fe 100644
+--- a/src/components/product_browser.tsx
++++ b/src/components/product_browser.tsx
+@@ -2,6 +2,7 @@ import { SlidersHorizontal } from 'lucide-react';
+ import type { ReactNode } from 'react';
+ import ALL_CATEGORIES from '../constants/all_categories';
+ import useBreakpoint from '../hooks/useBreakpoint';
++import useStickyTop from '../hooks/useStickyTop';
+ import type MenuCategory from '../types/menu_category';
+ import type MenuItem from '../types/menu_item';
+ import Button from '../ui/button';
+@@ -27,6 +28,16 @@ interface ProductBrowserProps extends Omit<FilterGroupsProps, 'category'> {
+   children: ReactNode;
+ }
+ 
++/** Beside the list on a computer. The page has one scroll, for the filters and the products together. */
++function FilterColumn({ children }: { children: ReactNode }) {
++  const { ref, top } = useStickyTop<HTMLElement>();
++  return (
++    <aside ref={ref} aria-label="Filters" className="sticky" style={{ top }}>
++      {children}
++    </aside>
++  );
++}
++
+ /**
+  * The products with everything that narrows them in one place, the same on the Products page and the counter: a column at
+  * the start on a computer; on a phone the categories stay one tap away and the rest is behind the button by the search.
+@@ -50,7 +61,7 @@ export default function ProductBrowser({ search, categories, items, category, on
+     const counted = (id: string) => items.filter((item) => item.categoryId === id).length;
+     return (
+       <div className="grid grid-cols-[12rem_minmax(0,1fr)] items-start gap-5 xl:gap-6">
+-        <aside aria-label="Filters" className="sticky top-5 -ms-3 max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain ps-3">
++        <FilterColumn>
+           <FilterGroup label="Category" action={editCategories?.(true)}>
+             <PickList
+               name="category"
+@@ -60,7 +71,7 @@ export default function ProductBrowser({ search, categories, items, category, on
+             />
+           </FilterGroup>
+           <FilterGroups key={category} {...props} />
+-        </aside>
++        </FilterColumn>
+         <div className="flex min-w-0 flex-col gap-2">
+           {/* Stays in reach on a long list. */}
+           <div className="sticky top-0 z-10 -mx-1 -my-2 bg-canvas px-1 py-2">{search}</div>
+diff --git a/src/hoc/app_layout/index.tsx b/src/hoc/app_layout/index.tsx
+index 1342c1c..fd24058 100644
+--- a/src/hoc/app_layout/index.tsx
++++ b/src/hoc/app_layout/index.tsx
+@@ -30,7 +30,7 @@ function AppLayoutFrame({ lg, me, place }: { lg: boolean; me: ReturnType<typeof
+         id="main"
+         className={`mx-auto w-full flex flex-col ${expandMain
+           ? "h-dvh min-h-0 max-w-none overflow-hidden px-0 pt-0 pb-0"
+-          : "min-h-dvh max-w-7xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 xl:px-8 xl:pt-8 xl:pb-12"
++          : `min-h-dvh ${location.pathname === '/products' ? 'max-w-[100rem]' : 'max-w-7xl'} px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 xl:px-8 xl:pt-8 xl:pb-12`
+         }`}
+       >
+         {/* The wide counter screen keeps its bill over the right side. */}
+diff --git a/src/hooks/useStickyTop.ts b/src/hooks/useStickyTop.ts
+new file mode 100644
+index 0000000..acd75ef
+--- /dev/null
++++ b/src/hooks/useStickyTop.ts
+@@ -0,0 +1,28 @@
++import { useEffect, useRef, useState } from 'react';
++
++/** The space kept above and below, in pixels. */
++const GAP = 20;
++
++/**
++ * Where a column beside a long page sticks, so it never needs a scroll of its own: a short one stays at the top; one
++ * taller than the window scrolls along with the page until its end is in view, and stays there.
++ */
++export default function useStickyTop<T extends HTMLElement>() {
++  const ref = useRef<T>(null);
++  const [top, setTop] = useState(GAP);
++
++  useEffect(() => {
++    const column = ref.current;
++    if (!column || typeof ResizeObserver === 'undefined') return;
++    const measure = () => setTop(Math.min(GAP, window.innerHeight - column.offsetHeight - GAP));
++    const observer = new ResizeObserver(measure);
++    observer.observe(column);
++    window.addEventListener('resize', measure);
++    return () => {
++      observer.disconnect();
++      window.removeEventListener('resize', measure);
++    };
++  }, []);
++
++  return { ref, top };
++}
+diff --git a/src/pages/products_page/product_list.tsx b/src/pages/products_page/product_list.tsx
+index 6ac6dc0..af6c7c3 100644
+--- a/src/pages/products_page/product_list.tsx
++++ b/src/pages/products_page/product_list.tsx
+@@ -5,6 +5,7 @@ import ProductBrowser from '../../components/product_browser';
+ import SearchInput from '../../components/search_input';
+ import VirtualList from '../../components/virtual_list';
+ import ALL_CATEGORIES from '../../constants/all_categories';
++import useBreakpoint from '../../hooks/useBreakpoint';
+ import useCan from '../../hooks/useCan';
+ import type Menu from '../../types/menu';
+ import { activeFilters } from '../../utils/category_filters';
+@@ -16,7 +17,7 @@ import stockState from '../../utils/stock_state';
+ import upsertById from '../../utils/upsert_by_id';
+ import withParam from '../../utils/with_param';
+ import EditCategories from './edit_categories';
+-import ProductRow, { ROW_HEIGHT } from './product_row';
++import ProductRow, { rowHeight } from './product_row';
+ 
+ interface ProductListProps {
+   menu: Menu;
+@@ -33,6 +34,9 @@ const BETWEEN = '|';
+ export default function ProductList({ menu, onUpdate }: ProductListProps) {
+   const [params, setParams] = useSearchParams();
+   const canEdit = useCan('menu:update');
++  const { lg: wide } = useBreakpoint();
++  /** No stock and no mark anywhere: the shop has not started with stock. */
++  const uncounted = menu.items.every((item) => item.sizes.every((size) => size.stock === 0 && !size.minStock));
+   const search = params.get('q') ?? '';
+   const category = params.get('cat') ?? startCategory(menu);
+   const show = params.get('show') ?? 'sold';
+@@ -56,7 +60,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
+     filters.colour || filters.size
+       ? stockLines([...first, ...others, ...last], filters, searched)
+       : [...stockLines(first, filters, searched), ...wholeProducts(others, filters), ...stockLines(last, filters, searched)];
+-  const short = show === 'hidden' ? [] : all.filter((line) => stockState(line) !== 'ok');
++  const short = show === 'hidden' || uncounted ? [] : all.filter((line) => stockState(line) !== 'ok');
+   const shown = show === 'low' ? short : all;
+   const notSold = menu.items.filter((item) => item.hidden && (category === ALL_CATEGORIES || item.categoryId === category)).length;
+   const count = `${shown.length} ${inLines ? 'item' : 'product'}${shown.length === 1 ? '' : 's'}`;
+@@ -105,7 +109,7 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
+       }}
+       onClear={() => start(category, 'sold')}
+       count={count}
+-      detail={inLines ? `${formatQty(inStock)} in stock` : undefined}
++      detail={uncounted ? 'Stock is not counted yet' : inLines ? `${formatQty(inStock)} in stock` : undefined}
+     >
+       {shown.length === 0 ? (
+         <EmptyState icon={Package} title="No products here" text={menu.items.length ? 'Try another search or category.' : 'Add your first product to start selling.'} />
+@@ -114,11 +118,13 @@ export default function ProductList({ menu, onUpdate }: ProductListProps) {
+           <VirtualList
+             label="Products"
+             items={shown}
+-            rowHeight={ROW_HEIGHT}
++            rowHeight={rowHeight(wide)}
+             renderRow={(line) => (
+               <ProductRow
+                 line={line}
+                 categories={menu.categories}
++                wide={wide}
++                uncounted={uncounted}
+                 onSaved={(saved) => onUpdate({ items: upsertById(menu.items, saved) })}
+                 onDeleted={(id) => onUpdate({ items: menu.items.filter((item) => item._id !== id) })}
+               />
+diff --git a/src/pages/products_page/product_row.tsx b/src/pages/products_page/product_row.tsx
+index ce760e5..f071120 100644
+--- a/src/pages/products_page/product_row.tsx
++++ b/src/pages/products_page/product_row.tsx
+@@ -17,12 +17,15 @@ import ProductDetails from './product_details';
+ interface ProductRowProps {
+   line: StockLine;
+   categories: MenuCategory[];
++  wide: boolean;
++  /** Nothing in the shop is counted yet: a zero on every row would say nothing. */
++  uncounted: boolean;
+   onSaved: (product: MenuItem) => void;
+   onDeleted: (id: string) => void;
+ }
+ 
+-/** Every row is this high, for the virtual list: a name of two lines, what it is, and its price. */
+-export const ROW_HEIGHT = 100;
++/** Every row is this high, for the virtual list: a name of two lines, what it is, and its price, which has a column of its own on a computer. */
++export const rowHeight = (wide: boolean) => (wide ? 76 : 100);
+ 
+ /** "407 Large": short enough for its corner. */
+ const shortName = (size: MenuSize) => [size.code || colourName(size), size.pack].filter(Boolean).join(' ') || size.name;
+@@ -30,14 +33,17 @@ const shortName = (size: MenuSize) => [size.code || colourName(size), size.pack]
+ /** A product of many colours in several sizes, shown whole. */
+ const mixed = ({ product, colour }: StockLine) => !colour && hasColours(product) && packsOf(product).length > 1;
+ 
++/** Somebody set how many there should be. Only then is an empty shelf a warning. */
++const watched = ({ sizes }: StockLine) => sizes.some((size) => size.minStock > 0);
++
+ /** What stands under the number on the shelf. */
+ function stockNote(line: StockLine) {
+   const { product, sizes, colour } = line;
+   const state = stockState({ sizes });
+   if (product.hidden) return 'not sold';
+-  if (state === 'out') return 'out of stock';
++  if (state === 'out') return watched(line) ? 'out of stock' : 'in stock';
+   // Quarters and drums make no number together: how many of its colours are there says more.
+-  if (mixed(line)) return 'colours in stock';
++  if (mixed(line)) return state === 'low' ? 'some colours low' : 'colours in stock';
+   if (state === 'ok') return `${product.unit} in stock`;
+   // Of several sizes the total says little when only one ran out: name it, or count them.
+   const short = sizes.filter((size) => size.minStock > 0 && sizeState(size) !== 'ok');
+@@ -52,16 +58,19 @@ const colors = { out: 'text-danger-700', low: 'text-warning-800', ok: 'text-mute
+  * One product in the list: what it is and its price, and what is on the shelf. For one colour of it, what is left of each
+  * size takes the place of the price. A tap opens the product.
+  */
+-export default function ProductRow({ line, categories, onSaved, onDeleted }: ProductRowProps) {
++export default function ProductRow({ line, categories, wide, uncounted, onSaved, onDeleted }: ProductRowProps) {
+   const { product, colour, sizes } = line;
+-  const state = product.hidden ? 'ok' : stockState({ sizes });
++  const state = product.hidden || (!watched(line) && stockState({ sizes }) === 'out') ? 'ok' : stockState({ sizes });
++  const price = (colour && sizesInStock(line, formatQty)) || priceRange(sizes);
++  // "Sunrise Gold Series" says its company already.
++  const brand = product.brand && !product.name.toLowerCase().startsWith(product.brand.toLowerCase()) && product.brand;
+   const stock = mixed(line) ? coloursOf(product).filter((entry) => entry.sizes.some((size) => size.stock > 0)).length : sizes.reduce((sum, size) => sum + size.stock, 0);
+   const own = ownValues(product, categories.find((entry) => entry._id === product.categoryId));
+   return (
+     <Drawer
+       title={product.name}
+       component={({ open }) => (
+-        <button type="button" onClick={open} style={{ blockSize: ROW_HEIGHT }} className={`flex w-full cursor-pointer items-center gap-3 border-b border-border px-3.5 text-start -outline-offset-2 hover:bg-sunken ${product.hidden ? 'bg-sunken' : 'bg-surface'}`}>
++        <button type="button" onClick={open} style={{ blockSize: rowHeight(wide) }} className={`flex w-full cursor-pointer items-center gap-3 border-b border-border px-3.5 text-start -outline-offset-2 hover:bg-sunken ${product.hidden ? 'bg-sunken' : 'bg-surface'}`}>
+           {product.photo && (
+             <span className="size-12 shrink-0 overflow-hidden rounded-small bg-sunken">
+               <Photo src={product.photo} sizes={product.photoSizes} shownAt="48px" className="size-full object-cover" />
+@@ -70,13 +79,14 @@ export default function ProductRow({ line, categories, onSaved, onDeleted }: Pro
+           {colour && !product.photo && <Swatch name={colour.name} className="size-8" />}
+           <span className="min-w-0 flex-1">
+             <span className="line-clamp-2 leading-5 font-semibold text-ink"><bdi>{colour?.name ?? product.name}</bdi></span>
+-            <span className="block truncate text-sm leading-5 text-muted">{[...(colour ? [productTitle(product)] : [product.brand, sizesLabel(product)]), ...own].filter(Boolean).join(' · ')}</span>
+-            <span className="block truncate text-sm leading-5 font-medium tabular-nums text-ink">{(colour && sizesInStock(line, formatQty)) || priceRange(sizes)}</span>
++            <span className="block truncate text-sm leading-5 text-muted">{[...(colour ? [productTitle(product)] : [brand, sizesLabel(product)]), ...own].filter(Boolean).join(' · ')}</span>
++            {!wide && <span className="block truncate text-sm leading-5 font-medium tabular-nums text-ink">{price}</span>}
+           </span>
+-          <span className="max-w-28 shrink-0 text-end">
+-            <span className={`block text-lg leading-6 font-semibold tabular-nums ${state === 'out' ? colors.out : 'text-ink'}`}>{formatQty(stock)}</span>
++          {wide && <span className="shrink-0 text-end text-sm font-medium tabular-nums text-ink">{price}</span>}
++          {(!uncounted || product.hidden) && <span className="max-w-28 lg:w-28 shrink-0 text-end">
++            <span className={`block text-lg leading-6 font-semibold tabular-nums ${state === 'out' ? colors.out : stock > 0 ? 'text-ink' : 'text-muted'}`}>{formatQty(stock)}</span>
+             <span className={`block text-xs leading-4 ${colors[state]}`}>{stockNote(line)}</span>
+-          </span>
++          </span>}
+         </button>
+       )}
+     >
+diff --git a/src/utils/colour_group.test.ts b/src/utils/colour_group.test.ts
+new file mode 100644
+index 0000000..8c5974d
+--- /dev/null
++++ b/src/utils/colour_group.test.ts
+@@ -0,0 +1,10 @@
++import { expect, it } from 'vitest';
++import colourGroup, { OTHER_COLOURS } from './colour_group';
++import { WORDS } from './colour_shade';
++
++it('has a group for every word that has a shade, so a coloured card is never under Other', () => {
++  expect(Object.keys(WORDS).filter((word) => colourGroup(word) === OTHER_COLOURS)).toEqual([]);
++  expect(colourGroup('403 Badami')).toBe('Brown');
++  expect(colourGroup('447 Celestial')).toBe('Blue');
++  expect(colourGroup('436 Classical')).toBe(OTHER_COLOURS);
++});
+diff --git a/src/utils/colour_group.ts b/src/utils/colour_group.ts
+index 36cf843..8a11d9c 100644
+--- a/src/utils/colour_group.ts
++++ b/src/utils/colour_group.ts
+@@ -1,16 +1,16 @@
+ /** Everyday words in shade names, under the colour a shopkeeper would look for. */
+ const WORDS: Record<string, string> = {
+-  White: 'white ivory pearl lily cream almond سفید',
+-  Grey: 'grey gray silver ash smoke سرمئی',
+-  Black: 'black کالا سیاہ',
+-  Red: 'red maroon crimson سرخ لال',
+-  Pink: 'pink rose salmon peach گلابی',
+-  Orange: 'orange نارنجی',
+-  Yellow: 'yellow gold golden mustard lemon پیلا زرد',
+-  Green: 'green olive lime mint سبز ہرا',
+-  Blue: 'blue navy turquoise نیلا',
+-  Purple: 'purple lilac lavender violet mauve جامنی',
+-  Brown: 'brown beige chocolate coffee copper bronze بھورا براؤن',
++  White: 'white ivory pearl lily cream almond milk snow cotton magnolia linen vanilla سفید',
++  Grey: 'grey gray silver ash smoke slate charcoal stone cement steel nickel graphite سرمئی',
++  Black: 'black ebony onyx کالا سیاہ',
++  Red: 'red maroon crimson ruby cherry brick signal post burgundy سرخ لال',
++  Pink: 'pink rose salmon peach coral blush carnation cameo گلابی',
++  Orange: 'orange apricot tangerine rust terracotta sherbet نارنجی',
++  Yellow: 'yellow gold golden mustard lemon mango sun honey ribbon corn wheat پیلا زرد',
++  Green: 'green olive lime mint pista pistachio jade apple sea leaf forest emerald moss avocado parrot سبز ہرا',
++  Blue: 'blue navy turquoise sky ice aqua heaven celestial ocean denim teal royal indigo نیلا',
++  Purple: 'purple lilac lavender violet mauve plum jamun orchid جامنی',
++  Brown: 'brown beige chocolate coffee copper bronze tan sand camel walnut teak biscuit caramel mocha khaki mushroom skin badami بھورا براؤن',
+   Chrome: 'chrome کروم',
+ };
+ const GROUPS = new Map(Object.entries(WORDS).flatMap(([group, words]) => words.split(' ').map((word) => [word, group] as const)));
+diff --git a/src/utils/colour_shade.ts b/src/utils/colour_shade.ts
+index b8167ee..5b9cc99 100644
+--- a/src/utils/colour_shade.ts
++++ b/src/utils/colour_shade.ts
+@@ -1,5 +1,5 @@
+ /** What the words in shade names look like. A guess for the eye, to find a colour faster; the maker's card decides. */
+-const WORDS: Record<string, string> = {
++export const WORDS: Record<string, string> = {
+   white: '#F7F6F1', ivory: '#F5EFDC', pearl: '#EFEAE0', lily: '#F6F4E8', cream: '#F6EBCB', almond: '#EBDCC3', milk: '#FAF6EA', snow: '#FBFCFC', cotton: '#F4F1EA', magnolia: '#F3E9DA', linen: '#EEE4D3', vanilla: '#F4E7C1',
+   grey: '#9CA3AB', gray: '#9CA3AB', silver: '#C4C8CC', ash: '#B9BDBF', smoke: '#A9AEB1', slate: '#64707D', charcoal: '#41474D', stone: '#BDB4A3', cement: '#A8A7A2', steel: '#8A95A0', chrome: '#C9CED3', nickel: '#B8B5AC', graphite: '#4B4F54',
+   black: '#1E1F22', ebony: '#2A2624', onyx: '#25272A',
+-- 
+2.43.0
+
