@@ -179,6 +179,12 @@ export function rollHeightMm(cssHeight: number) {
   return Math.ceil(cssHeight * 254 / 96) / 10;
 }
 
+/**
+ * A page wider than it is tall counts as landscape, and the browser or driver then turns the receipt sideways on the roll.
+ * A short bill gets a little blank paper below it instead, so its page stays portrait.
+ */
+export const portraitHeightMm = (heightMm: number, paper: '58' | '80') => Math.max(heightMm, Number(paper) + 1);
+
 /** Match the square Light logo to the details, with a cap to leave room for text. */
 export function fitReceiptLogo(doc: Document) {
   const logo = doc.querySelector<HTMLElement>('.light .brand-mark');
@@ -237,7 +243,7 @@ export function mountPrintFrame(html: string, paper: '58' | '80') {
         const heightMm = rollHeightMm(measured.height);
         // CSS pagination rounds differently from screen layout. Reserve 0.5 mm
         // for that boundary only; native thermal artwork uses heightMm unchanged.
-        const pageHeightMm = rollHeightMm(measured.height + 0.5 * 96 / 25.4);
+        const pageHeightMm = portraitHeightMm(rollHeightMm(measured.height + 0.5 * 96 / 25.4), paper);
         frame.style.height = pageHeightMm + 'mm';
         const page = doc.createElement('style');
         page.id = 'store-print-page';

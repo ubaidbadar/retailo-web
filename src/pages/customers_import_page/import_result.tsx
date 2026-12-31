@@ -1,6 +1,7 @@
 import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import SectionCard from '../../components/section_card';
+import SkippedRows from '../../components/skipped_rows';
 import type ImportAnswer from '../../types/import_answer';
 import Button from '../../ui/button';
 
@@ -25,16 +26,7 @@ export default function ImportResult({ result, onAgain }: { result: ImportAnswer
         {result.added} added{result.filled ? `, ${result.filled} updated` : ''}
         {result.skipped.length ? `, ${result.skipped.length} skipped` : ''}
       </p>
-      {result.skipped.length > 0 && (
-        <ul className="mt-4 max-h-80 divide-y divide-border overflow-y-auto rounded-control border border-border text-sm">
-          {result.skipped.map((entry) => (
-            <li key={entry.row} className="flex gap-3 px-3 py-2">
-              <span className="w-16 shrink-0 tabular-nums text-muted">Row {entry.row}</span>
-              <span className="text-body">{entry.reason}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {result.skipped.length > 0 && <SkippedRows rows={result.skipped} className="mt-4" />}
     </SectionCard>
   );
 }

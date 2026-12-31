@@ -9,6 +9,7 @@ import AppLayout from './hoc/app_layout';
 import AccountsPage from './pages/accounts_page';
 import CustomerPage from './pages/customer_page';
 import CustomersImportPage from './pages/customers_import_page';
+import ProductsImportPage from './pages/products_import_page';
 import CustomersPage from './pages/customers_page';
 import DesktopLoginPage from './pages/desktop_login_page';
 import DashboardPage from './pages/dashboard_page';
@@ -126,6 +127,7 @@ const routes: RouteObject[] = [
                   { path: 'khata', element: <KhataPage /> },
                 ],
               },
+              { path: 'products/import', element: <ProductsImportPage />, handle: { permission: 'menu:update' } satisfies RouteAccess },
               {
                 path: 'customers/import',
                 element: <CustomersImportPage />,
