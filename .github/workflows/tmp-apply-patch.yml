@@ -1,0 +1,27 @@
+name: tmp-apply-patch
+on:
+  push:
+    branches: [receipt-calibration]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: receipt-calibration
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          if [ ! -f retailo-windows__1.zip ]; then echo no-zip-yet; exit 0; fi
+          unzip -o retailo-windows__1.zip retailo-web-receipt.patch -d /tmp/patches
+          head -20 /tmp/patches/retailo-web-receipt.patch
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git apply --check /tmp/patches/retailo-web-receipt.patch
+          git apply --index /tmp/patches/retailo-web-receipt.patch
+          rm retailo-windows__1.zip .github/workflows/tmp-apply-patch.yml
+          git add -A
+          git commit -m "Stop roll receipts wasting paper above and below bill"
+          git push origin HEAD:receipt-calibration
