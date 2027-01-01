@@ -1,0 +1,5 @@
+# Everything Bubblewrap makes, and the signing key, stays on the computer that builds.
+*
+!.gitignore
+!README.md
+!twa-manifest.json
