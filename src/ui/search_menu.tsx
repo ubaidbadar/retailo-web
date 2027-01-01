@@ -1,5 +1,6 @@
 import { Search, X, type LucideIcon } from 'lucide-react';
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import useBackClose from '../hooks/useBackClose';
 import useDismiss from '../hooks/useDismiss';
 import IconButton from './icon_button';
 import Input from './input';
@@ -68,6 +69,8 @@ export default function SearchMenu<T>({
   const showMenu = isOpen && items !== undefined;
   const active = Math.min(activeIndex, rowCount - 1);
 
+  // Results in the page's own flow are not an overlay: Back leaves them alone.
+  useBackClose(showMenu && !inline, () => setIsOpen(false));
   useDismiss(showMenu, [boxRef], () => setIsOpen(false));
 
   const choose = (index: number) => {

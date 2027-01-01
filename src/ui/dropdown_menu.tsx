@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import useAnchoredPosition from '../hooks/useAnchoredPosition';
+import useBackClose from '../hooks/useBackClose';
 import useDismiss from '../hooks/useDismiss';
 import type Placement from '../types/placement';
 import IconButton from './icon_button';
@@ -83,6 +84,8 @@ export default function DropdownMenu({ trigger, items, align = 'right', classNam
     item.onClick();
     close();
   };
+
+  useBackClose(isOpen, close);
 
   useDismiss(isOpen, [anchorRef, floatingRef], (reason) => {
     close();

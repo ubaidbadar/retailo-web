@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type ShowTools from '../types/show_tools';
+import useBackClose from './useBackClose';
 import useOverlay from './useOverlay';
 
 /** How long the "close" state lasts, so exit animations can play before unmounting. */
@@ -28,19 +29,11 @@ export default function useShow(initialState?: ShowState): ShowTools {
         openerRef.current = null;
     };
 
-    
-    const closeOnBack = useEffectEvent(close);
-    useEffect(() => {
-        if (!isActive) return;
-
-        const handlePopState = () => closeOnBack();
-        window.addEventListener("popstate", handlePopState);
-        return () => window.removeEventListener("popstate", handlePopState);
-    }, [isActive]);
 
     useEffect(() => () => window.clearTimeout(exitTimerRef.current), []);
 
     useOverlay(isActive, close);
+    useBackClose(isActive, close);
 
     return { state, open, close };
 }

@@ -1,4 +1,5 @@
 import { Lock } from 'lucide-react';
+import { useEffect } from 'react';
 import { matchRoutes, Navigate, useLocation, useRoutes } from 'react-router';
 import type { RouteObject } from 'react-router';
 import type RouteAccess from './types/route_access';
@@ -36,6 +37,7 @@ import SettingsPage from './pages/settings_page';
 import SETTINGS_SECTIONS from './pages/settings_page/settings_sections';
 import SignupPage from './pages/signup_page';
 import VerifyEmailPage from './pages/verify_email_page';
+import { syncOverlayHistory } from './hooks/useBackClose';
 import useAuthStore from './store/auth_store';
 import BrandLoader from './ui/brand_loader';
 import EmptyState from './components/empty_state';
@@ -164,6 +166,8 @@ export default function App() {
   const { me, terminal } = auth;
   const location = useLocation();
   const loading = me === undefined;
+  // A new address with something still open: its history entry moves along.
+  useEffect(syncOverlayHistory, [location.key]);
 
   const matches = matchRoutes(routes, location) ?? [];
   const decision = resolveRouteAccess(
