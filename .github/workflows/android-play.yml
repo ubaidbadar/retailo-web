@@ -22,6 +22,7 @@ jobs:
         run: |
           npm i -g @bubblewrap/cli
           mkdir -p ~/.bubblewrap
+          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" "$ANDROID_SDK_ROOT/bin" || true
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > ~/.bubblewrap/config.json
           bubblewrap update --skipVersionUpgrade
           bubblewrap build --skipPwaValidation
