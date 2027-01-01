@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "live.restora.retailo",
+    "sha256_cert_fingerprints": [
+      "C2:69:5D:2B:CB:D6:B4:FA:48:A3:14:31:0B:68:03:5D:08:E2:C1:0B:CA:3F:E4:BB:96:CD:B3:2E:E9:2B:FC:01",
+      "93:AA:F7:FC:FD:29:89:9C:2C:05:2E:F3:BC:42:59:B2:0C:CB:BB:65:46:50:9A:13:87:9D:45:9A:EB:E0:2B:DE"
+    ]
+  }
+}]
