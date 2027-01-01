@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent } from 'react';
 // Open overlays, topmost last. Its length doubles as the body scroll-lock count.
 const overlayStack: symbol[] = [];
 let previousBodyOverflow = '';
+let previousBodyPadding = '';
 
 /** Locks body scroll and closes the topmost open overlay on Escape. */
 export default function useOverlay(active: boolean, onClose: () => void) {
@@ -13,6 +14,10 @@ export default function useOverlay(active: boolean, onClose: () => void) {
     const id = Symbol('overlay');
     if (overlayStack.length === 0) {
       previousBodyOverflow = document.body.style.overflow;
+      previousBodyPadding = document.body.style.paddingRight;
+      // Where the scrollbar takes up width, keep its space while it is gone, so the page does not shift sideways.
+      const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+      if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
       document.body.style.overflow = 'hidden';
     }
     overlayStack.push(id);
@@ -26,6 +31,7 @@ export default function useOverlay(active: boolean, onClose: () => void) {
       overlayStack.splice(overlayStack.lastIndexOf(id), 1);
       if (overlayStack.length === 0) {
         document.body.style.overflow = previousBodyOverflow;
+        document.body.style.paddingRight = previousBodyPadding;
       }
     };
   }, [active]);

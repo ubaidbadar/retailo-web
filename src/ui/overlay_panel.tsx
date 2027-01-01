@@ -71,14 +71,15 @@ export default function OverlayPanel({ state, close, from, className = '', child
     // The container is the backdrop: a click on it, not on the panel, closes.
     <div
       onClick={(e) => e.target === e.currentTarget && close()}
-      className={`fixed inset-0 z-50 flex bg-scrim transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none ${container} ${isClosing ? 'pointer-events-none opacity-0' : ''}`}
+      // Only the backdrop's colour fades: fading the whole layer would take the panel away before it had moved.
+      className={`fixed inset-0 z-50 flex transition-colors ease-out starting:bg-transparent motion-reduce:transition-none ${container} ${isClosing ? 'pointer-events-none bg-transparent duration-250' : 'bg-scrim duration-200'}`}
     >
       <div
         ref={panelRef}
         role="dialog"
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`outline-hidden transition-[translate,scale,opacity] duration-300 ease-emphasized motion-reduce:transition-none ${enter} ${isClosing ? exit : ''} ${className}`}
+        className={`outline-hidden transition-[translate,scale,opacity] motion-reduce:transition-none ${enter} ${isClosing ? `duration-250 ease-in-out ${exit}` : 'duration-300 ease-emphasized'} ${className}`}
         {...panelProps}
       >
         {children}
