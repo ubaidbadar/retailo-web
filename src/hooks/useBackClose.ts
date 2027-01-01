@@ -1,9 +1,21 @@
 import { useEffect, useEffectEvent } from 'react';
 
 /**
- * Back closes the open overlay instead of leaving the page. Each open overlay gets a history entry of its own at the
- * same address, which the router never hears about. Closing it any other way takes the entry out again.
+ * Back closes the open overlay instead of leaving the page.
+ *
+ * Android says so itself, through a CloseWatcher: history is not touched and nothing looks like going back. Elsewhere a
+ * page only hears of Back through history, so each open overlay gets an entry of its own at the same address, which the
+ * router never hears about. Closing it any other way takes the entry out again.
  */
+interface CloseWatcher {
+  onclose: (() => void) | null;
+  destroy: () => void;
+}
+
+// Only on Android: a computer has CloseWatcher too, but its Back button does not use it.
+const androidCloseWatcher = () =>
+  /Android/i.test(navigator.userAgent) ? (window as Window & { CloseWatcher?: new () => CloseWatcher }).CloseWatcher : undefined;
+
 interface Layer {
   close: () => void;
 }
@@ -119,6 +131,12 @@ export default function useBackClose(active: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!active) return;
+    const Watcher = androidCloseWatcher();
+    if (Watcher) {
+      const watcher = new Watcher();
+      watcher.onclose = () => close();
+      return () => watcher.destroy();
+    }
     const layer = { close: () => close() };
     layers.push(layer);
     syncOverlayHistory();

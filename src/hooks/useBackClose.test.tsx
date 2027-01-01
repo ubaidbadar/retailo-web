@@ -51,4 +51,28 @@ describe('useBackClose', () => {
     expect(depth()).toBe(0);
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('uses the CloseWatcher on Android, and leaves history alone', async () => {
+    const watchers: { onclose: (() => void) | null; destroy: () => void }[] = [];
+    const destroy = vi.fn();
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    vi.stubGlobal('CloseWatcher', class {
+      onclose = null;
+      destroy = destroy;
+      constructor() {
+        watchers.push(this);
+      }
+    });
+    const onClose = vi.fn();
+    const view = render(<Overlay open onClose={onClose} />);
+    await settle();
+    expect(depth()).toBe(0);
+
+    act(() => watchers[0]!.onclose!());
+    expect(onClose).toHaveBeenCalledOnce();
+    view.rerender(<Overlay open={false} onClose={onClose} />);
+    expect(destroy).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 });
