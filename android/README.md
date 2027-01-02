@@ -4,7 +4,7 @@ A Trusted Web Activity: an Android app that shows https://retailo.restora.live f
 without a new release. Build again only when `twa-manifest.json` changes (name, icons, colours, shortcuts) or Google
 Play asks for a newer Android version.
 
-The package id `live.restora.retailo` cannot be changed after the first upload.
+The package id `app.retailo.shop` cannot be changed after the first upload.
 
 ## Build
 
@@ -30,7 +30,7 @@ In Play Console open **App integrity** and copy the SHA-256 fingerprint of the *
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "live.restora.retailo",
+    "package_name": "app.retailo.shop",
     "sha256_cert_fingerprints": ["APP_SIGNING_SHA256", "UPLOAD_SHA256"]
   }
 }]
